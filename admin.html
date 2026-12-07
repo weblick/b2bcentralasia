@@ -4,54 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#07142b">
+<meta name="theme-color" content="#1e3a5f">
 <title>Админка — B2B Central Asia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
   .adm{padding:28px 0 60px}
-  .adm h1{font-family:var(--serif);font-size:clamp(26px,5vw,38px);margin-bottom:6px}
-  .muted{color:var(--muted);font-size:14px}
-  .box{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
+  .adm h1{font-family:var(--serif);font-size:clamp(24px,5vw,34px);color:var(--navy);margin-bottom:4px}
   .login{max-width:420px;margin:30px auto}
-  label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
-  .inp,select.inp,textarea.inp{width:100%;background:var(--bg);color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px;font:500 15px var(--font);outline:none}
-  textarea.inp{min-height:86px;resize:vertical}
-  .inp:focus{border-color:var(--gold)}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:640px){.row2{grid-template-columns:1fr}}
   .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-  .tools{display:grid;grid-template-columns:1fr 160px;gap:10px;margin-top:16px}
+  .tools{display:grid;grid-template-columns:1fr 180px;gap:10px;margin-top:16px}
   @media(max-width:640px){.tools{grid-template-columns:1fr}}
   .list{display:grid;gap:10px;margin-top:14px}
-  .item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
-  .item .s-logo{width:46px;height:46px;font-size:15px;border-radius:12px}
+  .item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .item .s-logo{width:46px;height:46px;font-size:15px;border-radius:10px}
   .item .info{flex:1;min-width:0}
-  .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--navy)}
   .item small{color:var(--muted)}
-  .st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
-  .st.approved{background:rgba(47,174,102,.18);color:#6fe0a0}
-  .st.pending{background:rgba(201,162,74,.18);color:var(--gold2)}
-  .st.hidden{background:rgba(255,255,255,.08);color:#9fb0cc}
-  .btn.sm{padding:9px 14px;font-size:13px;border-radius:10px}
-  .btn.red{background:transparent;color:#ff8f8f;border:1px solid #a54848}
-  .msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;display:none}
-  .msg.err{display:block;background:rgba(232,17,45,.12);color:#ffb3b3;border:1px solid rgba(232,17,45,.35)}
-  .msg.ok{display:block;background:rgba(47,174,102,.12);color:#9ff0c2;border:1px solid rgba(47,174,102,.35)}
+  .mod{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .mod h3{color:var(--navy);font-size:17px}
+  .mod .facts{margin-top:10px}
+  .mod .desc{margin-top:10px;font-size:14px;color:#3d4a5c;white-space:pre-line;max-height:140px;overflow:auto}
   .checks{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px}
   .logo-prev{display:flex;gap:12px;align-items:center;margin-top:6px}
-  .logo-prev img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:12px}
-  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-  .sec-t{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:22px;font-weight:700}
-  [hidden]{display:none!important}
+  .logo-prev img{width:64px;height:64px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px}
+  #s-logo-img[hidden]{display:none}
 </style>
 </head>
 <body>
 <header id="site-header"><div class="wrap head-row">
-  <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M20 3l4.9 7.3 8.6-1.8-1.8 8.6L39 20l-7.3 4.9 1.8 8.6-8.6-1.8L20 37l-4.9-7.3-8.6 1.8 1.8-8.6L1 20l7.3-4.9-1.8-8.6 8.6 1.8z"/><circle cx="20" cy="20" r="6.5"/></g></svg><span>B2B <b>Central Asia</b></span></a>
-  <span class="muted" style="margin-left:auto">Админка</span>
-  <button class="btn ghost sm" id="logout" hidden>Выйти</button>
+  <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="rgba(255,255,255,.55)" stroke-width="1.6"><path d="M20 20L20 6M20 20L33 15M20 20L28 33M20 20L12 33M20 20L7 15"/></g><circle cx="20" cy="20" r="5.5" fill="#3d7cc9"/><circle cx="20" cy="6" r="3.6" fill="#d6a446"/><circle cx="33" cy="15" r="3.6" fill="#c8453a"/><circle cx="28" cy="33" r="3.6" fill="#f2eee4"/><circle cx="12" cy="33" r="3.6" fill="#a33a46"/><circle cx="7" cy="15" r="3.6" fill="#5aa167"/></svg><span>b2bcentralasia</span></a>
+  <span style="margin-left:auto;color:#d6deea;font-size:14px">Админка</span>
+  <button class="btn ghost sm" id="logout" style="color:#fff;border-color:rgba(255,255,255,.35)" hidden>Выйти</button>
 </div></header>
 
 <main class="wrap adm">
@@ -70,9 +55,37 @@
 
   <!-- СПИСОК -->
   <section id="v-list" hidden>
+    <div class="ctabs" id="atabs">
+      <button data-tab="mod" class="on">На проверке <span class="n" id="n-mod">0</span></button>
+      <button data-tab="sup">Поставщики</button>
+      <button data-tab="rfq">Запросы</button>
+      <button data-tab="usr">Пользователи</button>
+    </div>
+
+    <div id="t-mod">
+      <h1>На проверке</h1>
+      <p class="muted">Компании, которые зарегистрировались сами. Одобри — и они появятся в каталоге.</p>
+      <div class="msg" id="m-mod"></div>
+      <div class="list" id="mod-list"></div>
+    </div>
+
+    <div id="t-rfq" hidden>
+      <h1>Запросы на закупку</h1>
+      <p class="muted" id="rfq-cnt"></p>
+      <div class="msg" id="m-rfq"></div>
+      <div class="list" id="rfq-list"></div>
+    </div>
+
+    <div id="t-usr" hidden>
+      <h1>Пользователи</h1>
+      <p class="muted" id="usr-cnt"></p>
+      <div class="list" id="usr-list"></div>
+    </div>
+
+    <div id="t-sup" hidden>
     <div class="bar">
       <div><h1>Поставщики</h1><p class="muted" id="cnt"></p></div>
-      <button class="btn" id="add">+ Добавить</button>
+      <button class="btn gold" id="add">+ Добавить</button>
     </div>
     <div class="tools">
       <input class="inp" id="q" type="search" placeholder="Поиск по названию или городу">
@@ -81,6 +94,7 @@
         <option value="approved">Опубликован</option>
         <option value="pending">На проверке</option>
         <option value="hidden">Скрыт</option>
+        <option value="rejected">Отклонён</option>
       </select>
     </div>
     <div class="msg" id="m-list"></div>
@@ -89,6 +103,7 @@
       <b>Тестовые компании</b>
       <p class="muted" style="margin-top:4px">Когда добавишь настоящих поставщиков, тестовые можно удалить одной кнопкой.</p>
       <div class="actions"><button class="btn red sm" id="del-test">Удалить все тестовые</button></div>
+    </div>
     </div>
   </section>
 
@@ -132,6 +147,7 @@
             <option value="approved">Опубликован (виден всем)</option>
             <option value="pending">На проверке (скрыт)</option>
             <option value="hidden">Скрыт</option>
+            <option value="rejected">Отклонён (владелец увидит причину)</option>
           </select></div>
         <div class="checks" style="align-items:flex-end">
           <label><input type="checkbox" id="s-ver"> ✓ Проверенный поставщик</label>
@@ -139,6 +155,9 @@
         </div>
       </div>
 
+      <div id="rej-wrap"><label class="f">Причина отказа (видна владельцу)</label><input class="inp" id="s-reason" maxlength="300"></div>
+      <div id="owner-info" class="hint" style="margin-top:12px"></div>
+      <div id="prod-info" style="margin-top:12px"></div>
       <div class="msg" id="m-form"></div>
       <div class="actions">
         <button class="btn" type="submit" id="save">Сохранить</button>
@@ -158,12 +177,22 @@
   var URL_ = String(C.SUPABASE_URL || "").replace(/\/+$/, ""), KEY = C.SUPABASE_KEY || "";
   var $ = function (id) { return document.getElementById(id); };
   var FLAG = { KZ: "🇰🇿", KG: "🇰🇬", TJ: "🇹🇯", TM: "🇹🇲", UZ: "🇺🇿" };
-  var COLOR = { KZ: "#00a7c8", KG: "#e8112d", TJ: "#1e8f3a", TM: "#2fae66", UZ: "#1e88c8" };
-  var ST = { approved: "Опубликован", pending: "На проверке", hidden: "Скрыт" };
-  var S = null, countries = [], cats = [], sups = [], cur = null;
+  var ST = { approved: "Опубликован", pending: "На проверке", hidden: "Скрыт", rejected: "Отклонён", open: "Открыт", closed: "Закрыт" };
+  var S = null, countries = [], cats = [], sups = [], cur = null, users = {};
+  function badge(st) { return '<span class="badge-st ' + st + '">' + (ST[st] || st) + '</span>'; }
+  function fmt(d) { try { return new Date(d).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d || ""; } }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function show(v) { ["v-login", "v-list", "v-form"].forEach(function (x) { $(x).hidden = x !== v; }); $("logout").hidden = v === "v-login"; scrollTo(0, 0); }
+  var tab = "mod";
+  function openTab(tb) {
+    tab = tb;
+    document.querySelectorAll("#atabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === tb); });
+    ["mod", "sup", "rfq", "usr"].forEach(function (x) { $("t-" + x).hidden = x !== tb; });
+    if (tb === "rfq") loadRfqs();
+    if (tb === "usr") loadUsers();
+  }
+  document.querySelectorAll("#atabs button").forEach(function (b) { b.onclick = function () { openTab(b.dataset.tab); }; });
   function msg(id, text, ok) { var m = $(id); m.className = "msg " + (text ? (ok ? "ok" : "err") : ""); m.textContent = text || ""; }
   function errText(e) {
     var t = (e && e.message) || String(e);
@@ -171,6 +200,7 @@
     if (/Invalid login|invalid_grant|invalid_credentials/i.test(t)) return "Неверный e-mail или пароль.";
     if (/Failed to fetch|NetworkError/i.test(t)) return "Нет связи с сервером. Проверь интернет.";
     if (/42501|row-level security|permission/i.test(t)) return "Нет прав. Этот аккаунт не добавлен в админы.";
+    if (/42P01|does not exist|schema cache/i.test(t)) return "В базе нет новых таблиц. Запусти SQL второго этапа (stage2.sql).";
     return "Ошибка: " + t;
   }
 
@@ -231,15 +261,105 @@
         countries = r[0]; cats = r[1];
         $("s-country").innerHTML = countries.map(function (c) { return '<option value="' + c.code + '">' + FLAG[c.code] + " " + esc(c.name.ru) + "</option>"; }).join("");
         $("s-cat").innerHTML = '<option value="">— не выбрана —</option>' + cats.map(function (k) { return '<option value="' + k.id + '">' + esc(k.icon || "") + " " + esc(k.name.ru) + "</option>"; }).join("");
-        return loadList();
+        return Promise.all([loadUsersMap(), loadList()]);
       });
     }).catch(function (err) { saveS(null); show("v-login"); msg("m-login", errText(err)); });
   }
 
   // ---------- СПИСОК ----------
   function loadList() {
-    return api("suppliers?select=*&order=created_at.desc").then(function (rows) { sups = rows; renderList(); show("v-list"); })
-      .catch(function (err) { msg("m-list", errText(err)); });
+    return api("suppliers?select=*&order=created_at.desc").then(function (rows) { sups = rows; renderList(); renderMod(); show("v-list"); openTab(tab); })
+      .catch(function (err) { msg("m-list", errText(err)); show("v-list"); });
+  }
+  function loadUsersMap() {
+    return api("profiles?select=*&order=created_at.desc").then(function (rows) { users = {}; rows.forEach(function (u) { users[u.id] = u; }); return rows; })
+      .catch(function () { users = {}; return []; });
+  }
+  function catName(id) { var k = cats.filter(function (x) { return x.id === id; })[0]; return k ? (k.icon || "") + " " + k.name.ru : ""; }
+
+  // ---------- НА ПРОВЕРКЕ ----------
+  function renderMod() {
+    var rows = sups.filter(function (s) { return s.status === "pending"; });
+    $("n-mod").textContent = rows.length;
+    $("mod-list").innerHTML = rows.map(function (s) {
+      var u = users[s.owner_id] || {}, d = s.description || {};
+      var logo = s.logo_url ? '<div class="s-logo"><img src="' + esc(s.logo_url) + '" alt=""></div>' : '<div class="s-logo">' + esc(initials(s.name)) + "</div>";
+      return '<div class="mod"><div class="item" style="border:0;padding:0">' + logo + '<div class="info"><h3>' + esc(s.name) + '</h3><small>' + (FLAG[s.country_code] || "") + " " + esc(s.city || "") + " · подана " + fmt(s.submitted_at || s.created_at) + "</small></div></div>" +
+        '<dl class="facts">' +
+          (s.category_id ? "<dt>Отрасль</dt><dd>" + esc(catName(s.category_id)) + "</dd>" : "") +
+          (s.phone ? "<dt>Телефон</dt><dd>" + esc(s.phone) + "</dd>" : "") +
+          (s.email ? "<dt>E-mail</dt><dd>" + esc(s.email) + "</dd>" : "") +
+          (s.telegram ? "<dt>Telegram</dt><dd>@" + esc(s.telegram) + "</dd>" : "") +
+          (s.website ? "<dt>Сайт</dt><dd>" + esc(s.website) + "</dd>" : "") +
+          "<dt>Аккаунт</dt><dd>" + esc([u.full_name, u.email, u.phone].filter(Boolean).join(" · ") || "—") + "</dd>" +
+        "</dl>" +
+        (d.ru || d.en || d.zh ? '<div class="desc">' + esc(d.ru || d.en || d.zh) + "</div>" : "") +
+        '<div class="actions"><button class="btn gold sm" data-ok="' + s.id + '">✓ Одобрить</button>' +
+          '<button class="btn sm" data-okv="' + s.id + '">✓ Одобрить как проверенного</button>' +
+          '<button class="btn red sm" data-no="' + s.id + '">Отклонить</button>' +
+          '<button class="btn ghost sm" data-id="' + s.id + '">Открыть</button></div></div>';
+    }).join("") || '<div class="empty">Новых заявок нет 👌</div>';
+    var L = $("mod-list");
+    L.querySelectorAll("[data-ok]").forEach(function (b) { b.onclick = function () { setStatus(b.dataset.ok, { status: "approved", reject_reason: null }); }; });
+    L.querySelectorAll("[data-okv]").forEach(function (b) { b.onclick = function () { setStatus(b.dataset.okv, { status: "approved", is_verified: true, reject_reason: null }); }; });
+    L.querySelectorAll("[data-no]").forEach(function (b) {
+      b.onclick = function () {
+        var r = window.prompt("Причина отказа (её увидит владелец):", "Не хватает данных о компании");
+        if (r === null) return;
+        setStatus(b.dataset.no, { status: "rejected", reject_reason: r.trim() || null });
+      };
+    });
+    L.querySelectorAll("[data-id]").forEach(function (b) { b.onclick = function () { openForm(sups.filter(function (s) { return s.id === b.dataset.id; })[0]); }; });
+  }
+  function setStatus(id, patch) {
+    msg("m-mod", "");
+    api("suppliers?id=eq." + id, { method: "PATCH", body: patch }).then(loadList)
+      .then(function () { msg("m-mod", patch.status === "approved" ? "Компания опубликована ✓" : "Компания отклонена.", true); })
+      .catch(function (err) { msg("m-mod", errText(err)); });
+  }
+
+  // ---------- ЗАПРОСЫ ----------
+  function loadRfqs() {
+    $("rfq-list").innerHTML = '<div class="loading">Загрузка…</div>';
+    api("rfqs?select=*&order=created_at.desc&limit=500").then(function (rows) {
+      $("rfq-cnt").textContent = "Всего: " + rows.length + " · открытых: " + rows.filter(function (r) { return r.status === "open"; }).length;
+      $("rfq-list").innerHTML = rows.map(function (r) {
+        var u = users[r.buyer_id] || {};
+        return '<div class="mod"><div class="resp-head"><a href="requests.html?id=' + r.id + '" target="_blank" style="font-weight:700;color:var(--navy)">' + esc(r.title) + "</a>" + badge(r.status) + "</div>" +
+          '<div class="r-meta" style="margin-top:6px">' + (r.quantity ? "<span>Кол-во: <b>" + esc(r.quantity) + "</b></span>" : "") + (r.budget ? "<span>Бюджет: <b>" + esc(r.budget) + "</b></span>" : "") +
+          "<span>Ответов: <b>" + (r.responses_count || 0) + "</b></span><span>" + fmt(r.created_at) + "</span></div>" +
+          '<div class="hint">Заказчик: ' + esc([r.buyer_company, u.email, u.phone].filter(Boolean).join(" · ") || "—") + "</div>" +
+          (r.description ? '<div class="desc">' + esc(r.description) + "</div>" : "") +
+          '<div class="actions">' + (r.status === "hidden" ? '<button class="btn sm" data-show="' + r.id + '">Показать</button>' : '<button class="btn ghost sm" data-hide="' + r.id + '">Скрыть</button>') +
+          '<button class="btn red sm" data-rdel="' + r.id + '">Удалить</button></div></div>';
+      }).join("") || '<div class="empty">Запросов пока нет</div>';
+      var L = $("rfq-list");
+      L.querySelectorAll("[data-hide]").forEach(function (b) { b.onclick = function () { rfqPatch(b.dataset.hide, { status: "hidden" }); }; });
+      L.querySelectorAll("[data-show]").forEach(function (b) { b.onclick = function () { rfqPatch(b.dataset.show, { status: "open" }); }; });
+      L.querySelectorAll("[data-rdel]").forEach(function (b) {
+        b.onclick = function () {
+          if (!window.confirm("Удалить запрос вместе с ответами?")) return;
+          api("rfqs?id=eq." + b.dataset.rdel, { method: "DELETE" }).then(loadRfqs).catch(function (err) { msg("m-rfq", errText(err)); });
+        };
+      });
+    }).catch(function (err) { $("rfq-list").innerHTML = ""; msg("m-rfq", errText(err)); });
+  }
+  function rfqPatch(id, body) { api("rfqs?id=eq." + id, { method: "PATCH", body: body }).then(loadRfqs).catch(function (err) { msg("m-rfq", errText(err)); }); }
+
+  // ---------- ПОЛЬЗОВАТЕЛИ ----------
+  function loadUsers() {
+    $("usr-list").innerHTML = '<div class="loading">Загрузка…</div>';
+    loadUsersMap().then(function (rows) {
+      $("usr-cnt").textContent = "Всего: " + rows.length + " · поставщиков: " + rows.filter(function (u) { return u.role === "supplier"; }).length + " · заказчиков: " + rows.filter(function (u) { return u.role === "buyer"; }).length;
+      $("usr-list").innerHTML = rows.map(function (u) {
+        var sup = sups.filter(function (s) { return s.owner_id === u.id; })[0];
+        return '<div class="item"><div class="info"><b>' + esc(u.company_name || u.full_name || u.email || "—") + "</b><small>" +
+          (u.role === "supplier" ? "Поставщик" : "Заказчик") + " · " + esc([u.full_name, u.email, u.phone, u.country_code].filter(Boolean).join(" · ")) + " · " + fmt(u.created_at) + "</small>" +
+          (sup ? "<br>" + badge(sup.status) + " " + esc(sup.name) : "") + "</div>" +
+          (sup ? '<button class="btn ghost sm" data-id="' + sup.id + '">Компания</button>' : "") + "</div>";
+      }).join("") || '<div class="empty">Пока никто не зарегистрировался</div>';
+      $("usr-list").querySelectorAll("[data-id]").forEach(function (b) { b.onclick = function () { openForm(sups.filter(function (s) { return s.id === b.dataset.id; })[0]); }; });
+    });
   }
   function initials(n) { return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
   function renderList() {
@@ -250,18 +370,19 @@
     });
     $("cnt").textContent = "Всего: " + sups.length + " · показано: " + rows.length;
     $("list").innerHTML = rows.map(function (s) {
-      var logo = s.logo_url ? '<div class="s-logo"><img src="' + esc(s.logo_url) + '" alt=""></div>' : '<div class="s-logo" style="--c:' + (COLOR[s.country_code] || "#c9a24a") + '">' + esc(initials(s.name)) + "</div>";
+      var logo = s.logo_url ? '<div class="s-logo"><img src="' + esc(s.logo_url) + '" alt=""></div>' : '<div class="s-logo">' + esc(initials(s.name)) + "</div>";
       return '<div class="item">' + logo +
         '<div class="info"><b>' + esc(s.name) + '</b><small>' + (FLAG[s.country_code] || "") + " " + esc(s.city || "") + (s.is_verified ? " · ✓" : "") + (s.is_test ? " · тест" : "") + "</small><br>" +
-        '<span class="st ' + s.status + '">' + ST[s.status] + "</span></div>" +
+        badge(s.status) + "</div>" +
         '<button class="btn ghost sm" data-id="' + s.id + '">Изменить</button></div>';
     }).join("") || '<div class="empty">Ничего не найдено</div>';
     $("list").querySelectorAll("[data-id]").forEach(function (b) { b.onclick = function () { openForm(sups.filter(function (s) { return s.id === b.dataset.id; })[0]); }; });
     $("test-box").hidden = !sups.some(function (s) { return s.is_test; });
   }
   $("q").oninput = renderList; $("fst").onchange = renderList;
+  $("s-status").onchange = function () { $("rej-wrap").hidden = $("s-status").value !== "rejected"; };
   $("add").onclick = function () { openForm(null); };
-  $("back").onclick = function (e) { e.preventDefault(); show("v-list"); };
+  $("back").onclick = function (e) { e.preventDefault(); show("v-list"); openTab(tab); };
 
   $("del-test").onclick = function () {
     var n = sups.filter(function (s) { return s.is_test; }).length;
@@ -296,6 +417,15 @@
     $("s-logo").value = ""; $("s-logo-del").checked = false;
     $("s-logo-img").hidden = !(s && s.logo_url); if (s && s.logo_url) $("s-logo-img").src = s.logo_url;
     $("del").hidden = !s; $("view").hidden = !s; if (s) $("view").href = "supplier.html?s=" + encodeURIComponent(s.slug);
+    $("s-reason").value = s && s.reject_reason || "";
+    $("rej-wrap").hidden = $("s-status").value !== "rejected";
+    var u = s && users[s.owner_id];
+    $("owner-info").textContent = u ? "Зарегистрировал: " + [u.full_name, u.email, u.phone].filter(Boolean).join(" · ") : "";
+    $("prod-info").innerHTML = "";
+    if (s) api("products?select=name,price,unit,hs_code,is_active&supplier_id=eq." + s.id + "&order=sort,created_at").then(function (p) {
+      if (!p.length) return;
+      $("prod-info").innerHTML = '<div class="sec-t">Товары (' + p.length + ')</div><div class="hint">' + p.map(function (x) { return esc(x.name) + (x.price ? " — " + esc(x.price) : "") + (x.is_active ? "" : " (скрыт)"); }).join("<br>") + "</div>";
+    }).catch(function () {});
     show("v-form");
   }
 
@@ -313,7 +443,8 @@
       phone: clean($("s-phone").value), email: clean($("s-email").value),
       telegram: clean($("s-tg").value.replace(/^@/, "")), whatsapp: clean($("s-wa").value),
       instagram: clean($("s-ig").value.replace(/^@/, "")), website: clean($("s-web").value),
-      status: $("s-status").value, is_verified: $("s-ver").checked, is_test: $("s-test").checked
+      status: $("s-status").value, is_verified: $("s-ver").checked, is_test: $("s-test").checked,
+      reject_reason: $("s-status").value === "rejected" ? clean($("s-reason").value) : null
     };
     var btn = $("save"); btn.disabled = true; btn.textContent = "Сохраняю…";
     var file = $("s-logo").files[0];
