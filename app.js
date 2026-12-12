@@ -192,10 +192,53 @@
   }
 
   // ---------- ШАПКА И ПОДВАЛ ----------
-  var LOGO_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="rgba(255,255,255,.55)" stroke-width="1.6">' +
-    '<path d="M20 20L20 6M20 20L33 15M20 20L28 33M20 20L12 33M20 20L7 15"/><path d="M20 6L33 15L28 33L12 33L7 15Z" fill="none" stroke-opacity=".35"/></g>' +
-    '<circle cx="20" cy="20" r="5.5" fill="#3d7cc9"/><circle cx="20" cy="6" r="3.6" fill="#d6a446"/><circle cx="33" cy="15" r="3.6" fill="#c8453a"/>' +
-    '<circle cx="28" cy="33" r="3.6" fill="#f2eee4"/><circle cx="12" cy="33" r="3.6" fill="#a33a46"/><circle cx="7" cy="15" r="3.6" fill="#5aa167"/></svg>';
+  var LOGO_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1cd84"/><stop offset="1" stop-color="#c8963f"/></linearGradient></defs>' +
+    '<path d="M20 3l14.5 8.4v17.2L20 37 5.5 28.6V11.4z" fill="none" stroke="url(#lgG)" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M20 11l7.8 4.5v9L20 29l-7.8-4.5v-9z" fill="url(#lgG)"/><path d="M20 11v18M12.2 15.5l15.6 9M27.8 15.5l-15.6 9" stroke="#0b1a36" stroke-width="1.3" stroke-opacity=".55"/></svg>';
+  var LOGO_TXT = '<span class="lg-t"><b>B2B</b><i>Central Asia</i></span>';
+
+  // силуэты городов для карточек стран (без внешних фото)
+  var SKY = '<defs><radialGradient id="sun{c}" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="165" rx="140" ry="70" fill="url(#sun{c})"/>';
+  var WIN = function (pts) { return '<g fill="#ffd98a" fill-opacity=".85">' + pts.map(function (q) { return '<rect x="' + q[0] + '" y="' + q[1] + '" width="3" height="2.4"/>'; }).join("") + '</g>'; };
+  var COUNTRY_ART = {
+    KZ: SKY.replace(/\{c\}/g, "KZ") +
+      '<path d="M0 165v-34h18v-12h14v18h12v-26h16v40h10V120h22v45z" fill="#0d2148"/>' +
+      '<path d="M130 165v-44h16v-16h14v26h14v-14h26v48z" fill="#0d2148"/>' +
+      '<path d="M96 165l3-78h2l3 78z" fill="#0b1a36"/><path d="M92 92q8-14 16 0l-2 10h-12z" fill="#0b1a36"/>' +
+      '<circle cx="100" cy="68" r="13" fill="#f1cd84"/><circle cx="100" cy="68" r="13" fill="none" stroke="#0b1a36" stroke-width="1.5"/>' +
+      '<path d="M88 60q-8-10-4-22M112 60q8-10 4-22M92 58q-2-14 8-24M108 58q2-14-8-24" stroke="#0b1a36" stroke-width="2.2" fill="none"/>' +
+      WIN([[22,128],[48,134],[64,126],[78,140],[136,130],[150,116],[178,140],[186,152]]),
+    KG: SKY.replace(/\{c\}/g, "KG") +
+      '<path d="M0 120l30-38 22 22 34-50 30 40 24-24 30 34 30-30v91H0z" fill="#20406f"/>' +
+      '<path d="M52 104l34-50 13 17-10 8-8-6-9 12zM140 98l24-24 13 15-9 4-7-6z" fill="#e8eef8"/>' +
+      '<path d="M0 165v-24h20v-8h18v14h16v-20h22v38zM120 165v-30h20v-10h16v18h14v-12h30v34z" fill="#0b1a36"/>' +
+      '<path d="M98 165v-40h6v40z" fill="#0b1a36"/><path d="M104 127h18l-4 5 4 5h-18z" fill="#c8453a"/>' +
+      WIN([[26,148],[44,152],[60,144],[128,142],[146,132],[176,150],[188,146]]),
+    TJ: SKY.replace(/\{c\}/g, "TJ") +
+      '<path d="M0 165v-26h24v-10h20v36zM150 165v-32h18v-8h32v40z" fill="#0d2148"/>' +
+      '<path d="M62 165V96h76v69h-18v-34a20 20 0 0 0-40 0v34z" fill="#0b1a36"/>' +
+      '<path d="M60 96h80v-8H60z" fill="#0b1a36"/><path d="M84 88l16-20 16 20z" fill="#f1cd84"/><path d="M95 70h10l-5-8z" fill="#f1cd84"/>' +
+      '<path d="M97 165v-30h6v30z" fill="#f1cd84" fill-opacity=".8"/>' +
+      '<path d="M170 165V40h2v125z" fill="#0b1a36"/><path d="M172 40h20v12h-20z" fill="#c8453a"/><path d="M172 46h20v2h-20z" fill="#fff"/>' +
+      WIN([[8,146],[30,140],[156,140],[186,146],[70,110],[126,110]]),
+    TM: SKY.replace(/\{c\}/g, "TM") +
+      '<path d="M0 165v-28h30v-12h20v40zM140 165v-36h24v-8h36v44z" fill="#0d2148"/>' +
+      '<path d="M60 165v-24q0-18 20-18t20 18v24zM110 165v-20q0-14 15-14t15 14v20z" fill="#e9edf5"/>' +
+      '<path d="M94 165l4-112h4l4 112z" fill="#e9edf5"/><path d="M90 60q10-22 20 0z" fill="#f1cd84"/><path d="M99 38h2v16h-2z" fill="#f1cd84"/>' +
+      '<path d="M60 165h80v-4H60z" fill="#0b1a36"/>' +
+      WIN([[8,146],[36,134],[150,140],[176,136],[190,150]]),
+    UZ: SKY.replace(/\{c\}/g, "UZ") +
+      '<path d="M0 165v-30h16v-14h18v44z" fill="#0d2148"/><path d="M170 165v-40h30v40z" fill="#0d2148"/>' +
+      '<path d="M40 165V82l12-6 12 6v83z" fill="#0b1a36"/>' +
+      '<path d="M70 165V34l14-10 14 10v131z" fill="#0b1a36"/><path d="M84 24v-12" stroke="#0b1a36" stroke-width="2"/>' +
+      '<path d="M104 165V60h22v105zM130 165V60h22v105z" fill="#0b1a36"/><path d="M104 74h48v6h-48z" fill="#0b1a36"/>' +
+      '<path d="M156 165V96l10-8 10 8v69z" fill="#0b1a36"/>' +
+      '<path d="M76 40v120M92 40v120" stroke="#f1cd84" stroke-opacity=".35" stroke-width="1"/>' +
+      WIN([[44,92],[56,104],[46,124],[74,50],[88,64],[76,84],[90,102],[78,122],[86,140],[108,70],[116,92],[110,118],[134,68],[142,100],[136,130],[160,104],[168,128],[6,142],[24,132],[178,136]])
+  };
+  function countryArt(code) {
+    return '<svg viewBox="0 0 200 165" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + (COUNTRY_ART[code] || "") + '</svg>';
+  }
 
   var NAV = [
     ["catalog", "catalog.html", "nav_catalog"],
@@ -215,7 +258,7 @@
       var soonP = params().get("p");
       head.innerHTML =
         '<div class="wrap head-row">' +
-          '<a class="logo" href="index.html">' + LOGO_SVG + '<span>b2bcentralasia</span></a>' +
+          '<a class="logo" href="index.html">' + LOGO_SVG + LOGO_TXT + '</a>' +
           '<nav class="nav" id="nav">' +
             NAV.map(function (n) {
               var on = page === n[0] || (page === "soon" && soonP === n[0]);
@@ -247,7 +290,7 @@
       foot.innerHTML =
         '<div class="orn-line"></div>' +
         '<div class="wrap foot-row">' +
-          '<a class="logo" href="index.html">' + LOGO_SVG + '<span>b2bcentralasia</span></a>' +
+          '<a class="logo" href="index.html">' + LOGO_SVG + LOGO_TXT + '</a>' +
           '<div class="foot-links"><a href="catalog.html">' + t("nav_catalog") + '</a><a href="requests.html">' + t("nav_requests") + '</a>' +
             '<a href="' + (S ? "cabinet.html" : "login.html") + '">' + (S ? t("cabinet") : t("login")) + '</a></div>' +
           '<p>© ' + new Date().getFullYear() + ' b2bcentralasia. ' + t("footer_rights") + '</p>' +
@@ -330,9 +373,15 @@
       var cities = t("cities");
       var sorted = d.countries.slice().sort(function (a, b) { return tr(a.name).localeCompare(tr(b.name), LOCALE); });
       $("#countries-grid").innerHTML = sorted.map(function (c) {
-        return '<a class="c-card" href="catalog.html?country=' + c.code + '" style="--c:' + (COUNTRY_COLOR[c.code] || "#d6a446") + '">' +
-          '<b>' + esc(tr(c.name)) + '</b><small>' + esc((cities && cities[c.code]) || "") + '</small>' +
-          '<span>' + (count[c.code] || 0) + ' ' + companiesWord(count[c.code] || 0) + '</span></a>';
+        return '<a class="cx" href="catalog.html?country=' + c.code + '" style="--c:' + (COUNTRY_COLOR[c.code] || "#d6a446") + '">' +
+          '<div class="cx-art">' + countryArt(c.code) + '</div>' +
+          '<div class="cx-body"><b>' + esc(tr(c.name)) + '</b><small>' + esc((cities && cities[c.code]) || "") + '</small>' +
+          '<small>' + (count[c.code] || 0) + ' ' + companiesWord(count[c.code] || 0) + '</small>' +
+          '<span class="cx-go">' + t("go") + ' →</span></div></a>';
+      }).join("");
+      var fl = $("#hx-flags");
+      if (fl) fl.innerHTML = sorted.map(function (c) {
+        return '<a href="catalog.html?country=' + c.code + '"><span>' + (COUNTRY_FLAG[c.code] || "") + '</span>' + esc(tr(c.name)) + '</a>';
       }).join("");
       $("#cats-grid").innerHTML = d.categories.map(function (k) {
         return '<a class="k-card" href="catalog.html?cat=' + encodeURIComponent(k.slug) + '"><span>' + esc(k.icon || "•") + '</span>' + esc(tr(k.name)) + '</a>';
