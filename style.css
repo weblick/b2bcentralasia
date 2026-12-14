@@ -365,8 +365,8 @@ body[data-page] #site-footer{background:#050d1c;color:var(--txt2);border-top:1px
 
 /* ---------- ГЛАВНАЯ ---------- */
 .hx{position:relative;overflow:hidden;padding:70px 0 0;min-height:560px}
-.hx-globe{position:absolute;right:-180px;top:-60px;width:min(980px,110vw);aspect-ratio:1;pointer-events:none;opacity:.95}
-.hx-globe svg{width:100%;height:100%}
+.hx-globe{position:absolute;top:0;bottom:0;left:38%;width:max(1100px,90vw);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 70%,transparent 100%),linear-gradient(180deg,#000 75%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 70%,transparent 100%),linear-gradient(180deg,#000 75%,transparent 100%);mask-composite:intersect}
+.hx-globe img{width:100%;height:100%;object-fit:cover;object-position:left center;display:block}
 .hx .wrap{position:relative;z-index:2}
 .hx h1{font-family:var(--serif);font-weight:700;font-size:clamp(32px,5.2vw,60px);line-height:1.1;max-width:720px;color:#fff;letter-spacing:-.3px}
 .hx h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -386,7 +386,7 @@ body[data-page] #site-footer{background:#050d1c;color:var(--txt2);border-top:1px
 .st b{display:block;font-family:var(--serif);font-size:24px;color:#fff;line-height:1.1}
 .st small{display:block;color:var(--txt2);font-size:13px}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr);row-gap:10px}.st:nth-child(3){border-left:0}}
-@media(max-width:520px){.st{padding:6px 10px;gap:10px}.st svg{width:30px;height:30px}.st b{font-size:20px}.hx{min-height:0;padding-top:44px}.hx-globe{right:-55%;top:-40px;opacity:.55}}
+@media(max-width:520px){.st{padding:6px 10px;gap:10px}.st svg{width:30px;height:30px}.st b{font-size:20px}.hx{min-height:0;padding-top:44px}.hx-globe{left:10%;width:900px;opacity:.6}}
 
 /* блок «Каталог товаров и услуг» */
 .catx{background:#f3f5fa;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08)}

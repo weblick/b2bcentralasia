@@ -236,7 +236,9 @@
       '<path d="M76 40v120M92 40v120" stroke="#f1cd84" stroke-opacity=".35" stroke-width="1"/>' +
       WIN([[44,92],[56,104],[46,124],[74,50],[88,64],[76,84],[90,102],[78,122],[86,140],[108,70],[116,92],[110,118],[134,68],[142,100],[136,130],[160,104],[168,128],[6,142],[24,132],[178,136]])
   };
+  var COUNTRY_PHOTO = { KZ: "kz", KG: "kg", TJ: "tj", TM: "tm", UZ: "uz" };
   function countryArt(code) {
+    if (COUNTRY_PHOTO[code]) return '<img src="country-' + COUNTRY_PHOTO[code] + '.webp" alt="" loading="lazy" decoding="async">';
     return '<svg viewBox="0 0 200 165" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + (COUNTRY_ART[code] || "") + '</svg>';
   }
 
