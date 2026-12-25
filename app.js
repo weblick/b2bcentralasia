@@ -217,64 +217,39 @@
   }
 
   // ---------- ШАПКА И ПОДВАЛ ----------
-  var LOGO_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1cd84"/><stop offset="1" stop-color="#c8963f"/></linearGradient></defs>' +
-    '<path d="M20 3l14.5 8.4v17.2L20 37 5.5 28.6V11.4z" fill="none" stroke="url(#lgG)" stroke-width="2.4" stroke-linejoin="round"/>' +
-    '<path d="M20 11l7.8 4.5v9L20 29l-7.8-4.5v-9z" fill="url(#lgG)"/><path d="M20 11v18M12.2 15.5l15.6 9M27.8 15.5l-15.6 9" stroke="#0b1a36" stroke-width="1.3" stroke-opacity=".55"/></svg>';
-  var LOGO_TXT = '<span class="lg-t"><b>B2B</b><i>Central Asia</i></span>';
+  var LOGO_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#cfd5de" stroke-width="7"><path d="M50 52V20M50 52L80.4 42.1M50 52L68.8 77.9M50 52L31.2 77.9M50 52L19.6 42.1"/></g><circle cx="50" cy="52" r="17.5" fill="#005add"/><circle cx="50" cy="18" r="13.2" fill="#fdbf01"/><circle cx="82.3" cy="41.5" r="13.2" fill="#fd8002"/><circle cx="70" cy="79.5" r="12.3" fill="#fff" stroke="#8f9bb0" stroke-width="2.4"/><circle cx="30" cy="79.5" r="13.2" fill="#95012e"/><circle cx="17.7" cy="41.5" r="13.2" fill="#1daa50"/></svg>';
+  var LOGO_TXT = '<span>b2bcentralasia</span>';
 
-  // силуэты городов для карточек стран (без внешних фото)
-  var SKY = '<defs><radialGradient id="sun{c}" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="165" rx="140" ry="70" fill="url(#sun{c})"/>';
-  var WIN = function (pts) { return '<g fill="#ffd98a" fill-opacity=".85">' + pts.map(function (q) { return '<rect x="' + q[0] + '" y="' + q[1] + '" width="3" height="2.4"/>'; }).join("") + '</g>'; };
-  var COUNTRY_ART = {
-    KZ: SKY.replace(/\{c\}/g, "KZ") +
-      '<path d="M0 165v-34h18v-12h14v18h12v-26h16v40h10V120h22v45z" fill="#0d2148"/>' +
-      '<path d="M130 165v-44h16v-16h14v26h14v-14h26v48z" fill="#0d2148"/>' +
-      '<path d="M96 165l3-78h2l3 78z" fill="#0b1a36"/><path d="M92 92q8-14 16 0l-2 10h-12z" fill="#0b1a36"/>' +
-      '<circle cx="100" cy="68" r="13" fill="#f1cd84"/><circle cx="100" cy="68" r="13" fill="none" stroke="#0b1a36" stroke-width="1.5"/>' +
-      '<path d="M88 60q-8-10-4-22M112 60q8-10 4-22M92 58q-2-14 8-24M108 58q2-14-8-24" stroke="#0b1a36" stroke-width="2.2" fill="none"/>' +
-      WIN([[22,128],[48,134],[64,126],[78,140],[136,130],[150,116],[178,140],[186,152]]),
-    KG: SKY.replace(/\{c\}/g, "KG") +
-      '<path d="M0 120l30-38 22 22 34-50 30 40 24-24 30 34 30-30v91H0z" fill="#20406f"/>' +
-      '<path d="M52 104l34-50 13 17-10 8-8-6-9 12zM140 98l24-24 13 15-9 4-7-6z" fill="#e8eef8"/>' +
-      '<path d="M0 165v-24h20v-8h18v14h16v-20h22v38zM120 165v-30h20v-10h16v18h14v-12h30v34z" fill="#0b1a36"/>' +
-      '<path d="M98 165v-40h6v40z" fill="#0b1a36"/><path d="M104 127h18l-4 5 4 5h-18z" fill="#c8453a"/>' +
-      WIN([[26,148],[44,152],[60,144],[128,142],[146,132],[176,150],[188,146]]),
-    TJ: SKY.replace(/\{c\}/g, "TJ") +
-      '<path d="M0 165v-26h24v-10h20v36zM150 165v-32h18v-8h32v40z" fill="#0d2148"/>' +
-      '<path d="M62 165V96h76v69h-18v-34a20 20 0 0 0-40 0v34z" fill="#0b1a36"/>' +
-      '<path d="M60 96h80v-8H60z" fill="#0b1a36"/><path d="M84 88l16-20 16 20z" fill="#f1cd84"/><path d="M95 70h10l-5-8z" fill="#f1cd84"/>' +
-      '<path d="M97 165v-30h6v30z" fill="#f1cd84" fill-opacity=".8"/>' +
-      '<path d="M170 165V40h2v125z" fill="#0b1a36"/><path d="M172 40h20v12h-20z" fill="#c8453a"/><path d="M172 46h20v2h-20z" fill="#fff"/>' +
-      WIN([[8,146],[30,140],[156,140],[186,146],[70,110],[126,110]]),
-    TM: SKY.replace(/\{c\}/g, "TM") +
-      '<path d="M0 165v-28h30v-12h20v40zM140 165v-36h24v-8h36v44z" fill="#0d2148"/>' +
-      '<path d="M60 165v-24q0-18 20-18t20 18v24zM110 165v-20q0-14 15-14t15 14v20z" fill="#e9edf5"/>' +
-      '<path d="M94 165l4-112h4l4 112z" fill="#e9edf5"/><path d="M90 60q10-22 20 0z" fill="#f1cd84"/><path d="M99 38h2v16h-2z" fill="#f1cd84"/>' +
-      '<path d="M60 165h80v-4H60z" fill="#0b1a36"/>' +
-      WIN([[8,146],[36,134],[150,140],[176,136],[190,150]]),
-    UZ: SKY.replace(/\{c\}/g, "UZ") +
-      '<path d="M0 165v-30h16v-14h18v44z" fill="#0d2148"/><path d="M170 165v-40h30v40z" fill="#0d2148"/>' +
-      '<path d="M40 165V82l12-6 12 6v83z" fill="#0b1a36"/>' +
-      '<path d="M70 165V34l14-10 14 10v131z" fill="#0b1a36"/><path d="M84 24v-12" stroke="#0b1a36" stroke-width="2"/>' +
-      '<path d="M104 165V60h22v105zM130 165V60h22v105z" fill="#0b1a36"/><path d="M104 74h48v6h-48z" fill="#0b1a36"/>' +
-      '<path d="M156 165V96l10-8 10 8v69z" fill="#0b1a36"/>' +
-      '<path d="M76 40v120M92 40v120" stroke="#f1cd84" stroke-opacity=".35" stroke-width="1"/>' +
-      WIN([[44,92],[56,104],[46,124],[74,50],[88,64],[76,84],[90,102],[78,122],[86,140],[108,70],[116,92],[110,118],[134,68],[142,100],[136,130],[160,104],[168,128],[6,142],[24,132],[178,136]])
+  // флаги рисуем сами: на Windows эмодзи-флаги не показываются
+  function star(x, y, q) { return '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" fill="#fff"/>'; }
+  var FLAG_ART = {
+    KZ: '<path fill="#00afca" d="M0 0h30v20H0z"/><path fill="#fec50c" d="M2 1.5h1.6v17H2z"/><circle cx="16" cy="8.4" r="3.9" fill="#fec50c"/><path d="M8.6 10.6c2.6 4.6 12.2 4.6 14.8 0-1.6 5-4.6 6.2-7.4 7-2.8-.8-5.8-2-7.4-7z" fill="#fec50c"/>',
+    KG: '<path fill="#e8112d" d="M0 0h30v20H0z"/><circle cx="15" cy="10" r="6" fill="none" stroke="#ffef00" stroke-width="2" stroke-dasharray="1.2 .7"/><circle cx="15" cy="10" r="4" fill="#ffef00"/><path d="M11.8 8.6q3.2 2 6.4 0M11.8 11.4q3.2-2 6.4 0" stroke="#e8112d" stroke-width=".7" fill="none"/>',
+    TJ: '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#c00" d="M0 0h30v5.7H0z"/><path fill="#060" d="M0 14.3h30V20H0z"/><path d="M12.4 12.2l-.8-2.9 1.9 1.2L15 8.4l1.500 2.100 1.900-1.200-.8 2.900z" fill="#f8c300"/>',
+    TM: '<path fill="#00843d" d="M0 0h30v20H0z"/><path fill="#c8102e" d="M4 0h5v20H4z"/><path d="M6.500 1.500l1.500 2-1.500 2-1.500-2zM6.500 8l1.500 2-1.500 2-1.500-2zM6.500 14.500l1.500 2-1.500 2-1.500-2z" fill="#fff"/><path d="M19 2.500a4 4 0 1 0 0 7.400 4.300 4.300 0 0 1 0-7.400z" fill="#fff"/>' + star(20.5, 4, .6) + star(22.5, 3.4, .6) + star(21, 6.2, .6) + star(23.2, 5.6, .6) + star(22, 8, .6),
+    UZ: '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0099b5" d="M0 0h30v6.400H0z"/><path fill="#1eb53a" d="M0 13.600h30V20H0z"/><path fill="#ce1126" d="M0 6.400h30v.6H0zM0 13h30v.6H0z"/><path d="M6 1.100a2.200 2.200 0 1 0 0 4.200 2.500 2.500 0 0 1 0-4.200z" fill="#fff"/>' + star(8, 4.8, .45) + star(10, 4.8, .45) + star(12, 4.8, .45) + star(14, 4.8, .45) + star(10, 3.2, .45) + star(12, 3.2, .45) + star(14, 3.2, .45) + star(12, 1.600, .45) + star(14, 1.600, .45)
   };
-  var COUNTRY_PHOTO = { KZ: "kz", KG: "kg", TJ: "tj", TM: "tm", UZ: "uz" };
-  function countryArt(code) {
-    if (COUNTRY_PHOTO[code]) return '<img src="country-' + COUNTRY_PHOTO[code] + '.webp" alt="" loading="lazy" decoding="async">';
-    return '<svg viewBox="0 0 200 165" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + (COUNTRY_ART[code] || "") + '</svg>';
-  }
+  function flag(c) { return FLAG_ART[c] ? '<svg class="fl" viewBox="0 0 30 20" aria-hidden="true">' + FLAG_ART[c] + '</svg>' : ""; }
 
-  var NAV = [
-    ["catalog", "catalog.html", "nav_catalog"],
-    ["requests", "requests.html", "nav_requests"],
-    ["tenders", "soon.html?p=tenders", "nav_tenders"],
-    ["plans", "soon.html?p=plans", "nav_plans"],
-    ["prices", "soon.html?p=prices", "nav_prices"],
-    ["tariffs", "tariffs.html", "nav_tariffs"]
-  ];
+  // линейные иконки
+  var ICONS = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 9.500V21h5v-6h4v6h5V9.500"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><rect x="14" y="14" width="7" height="7" rx="1.500"/>',
+    doc: '<rect x="4" y="3" width="16" height="18" rx="2.500"/><path d="M8 8h8M8 12h5"/>', layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6.500 8-6.500s8 2.500 8 6.500"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>', plus: '<path d="M12 5v14M5 12h14"/>', arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>', truck: '<path d="M2 6h12v11H2zM14 10h4.500L22 13.500V17h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+    building: '<path d="M4 21V8h5v13M9 21V3h7v18M16 21v-11h4v11M2 21h20"/><path d="M12 7h1M12 11h1M12 15h1"/>', box: '<path d="M12 2.500l9 4.800v9.400l-9 4.800-9-4.800V7.300z"/><path d="M3 7.300l9 4.900 9-4.900M12 12.200v9.300"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.500"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.500V7M16 2.500V7"/>', check: '<path d="M4 12.500l5 5L20 6.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', chart: '<path d="M4 20v-6h4v6zM10 20V9h4v11zM16 20V4h4v16z"/>', filter: '<path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',
+    gem: '<path d="M6 4h12l4 5.500L12 21 2 9.500z"/><path d="M2 9.500h20M9 9.500L12 21l3-11.500M9 9.500L12 4l3 5.500"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>',
+    construction: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>', furniture: '<path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v5H5zM7 16v5M17 16v5"/>', metals: '<path d="M12 2.500l8.500 4.800v9.400L12 21.500l-8.500-4.800V7.300z"/><circle cx="12" cy="12" r="3.500"/>',
+    machinery: '<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/><circle cx="12" cy="12" r="6.500"/>', food: '<path d="M4 11a8 5.500 0 0 1 16 0v9H4zM9 11v4M15 11v4"/>', textile: '<path d="M8 3L2 7l2.500 4L7 9.500V21h10V9.500l2.500 1.500L22 7l-6-4c-1 2.500-7 2.500-8 0z"/>',
+    agriculture: '<path d="M12 21V9M12 13c-5 0-7-3-7-7 5 0 7 3 7 7zM12 16c4.500 0 7-2.500 7-6.500-4.500 0-7 2.500-7 6.500z"/>', packaging: '<path d="M12 2.500l9 4.800v9.400l-9 4.800-9-4.800V7.300z"/><path d="M3 7.300l9 4.900 9-4.900M12 12.200v9.300M7.500 4.900l9 4.900"/>', chemicals: '<path d="M9 3h6M10 3v6L4 19a1.500 1.500 0 0 0 1.300 2h13.400a1.500 1.500 0 0 0 1.300-2L14 9V3M7 15h10"/>', logistics: '<path d="M2 6h12v11H2zM14 10h4.500L22 13.500V17h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>'
+  };
+  function ico(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || ICONS.box) + '</svg>'; }
+  function drawIcons(root) { $$("[data-ico]", root).forEach(function (e) { e.innerHTML = ico(e.dataset.ico); }); }
+
+  var NAV = [["catalog", "catalog.html", "nav_catalog"], ["requests", "requests.html", "nav_requests"], ["tariffs", "tariffs.html", "nav_tariffs"], ["about", "index.html#about", "nav_about"]];
+  var NAV_MORE = [["faq", "faq.html", "faq_title"], ["tenders", "soon.html?p=tenders", "nav_tenders", 1], ["plans", "soon.html?p=plans", "nav_plans", 1], ["prices", "soon.html?p=prices", "nav_prices", 1]];
+  function navLink(n, on, cls) { return '<a href="' + n[1] + '" class="' + (on ? "on " : "") + (cls || "") + '">' + t(n[2]) + (n[3] ? ' <small class="soon">' + t("soon_tag") + '</small>' : "") + '</a>'; }
 
   function renderChrome(page) {
     var head = $("#site-header");
@@ -287,27 +262,21 @@
         '<div class="wrap head-row">' +
           '<a class="logo" href="index.html">' + LOGO_SVG + LOGO_TXT + '</a>' +
           '<nav class="nav" id="nav">' +
-            NAV.map(function (n) {
-              var on = page === n[0] || (page === "soon" && soonP === n[0]);
-              return '<a href="' + n[1] + '"' + (on ? ' class="on"' : "") + '>' + t(n[2]) + '</a>';
-            }).join("") +
+            NAV.concat(NAV_MORE).map(function (n) { return navLink(n, page === n[0] || (page === "soon" && soonP === n[0]), NAV.indexOf(n) < 0 ? "more" : ""); }).join("") +
             '<div class="m-auth">' + authHtml + '</div>' +
           '</nav>' +
           '<div class="head-right">' +
-            '<div class="langs" role="group" aria-label="Language">' +
-              LANGS.map(function (l) { return '<button data-lang="' + l + '"' + (l === lang ? ' class="on"' : "") + '>' + (l === "zh" ? "中文" : l.toUpperCase()) + '</button>'; }).join("") +
+            '<div class="langs"><select aria-label="Language">' + LANGS.map(function (l) { return '<option value="' + l + '"' + (l === lang ? " selected" : "") + '>' + (l === "zh" ? "中文" : l.toUpperCase()) + '</option>'; }).join("") + '</select>' +
             '</div>' + authHtml +
             '<button class="burger" id="burger" aria-label="Menu"><i></i><i></i><i></i></button>' +
           '</div>' +
         '</div>';
-      $$("[data-lang]", head).forEach(function (b) {
-        b.onclick = function () {
-          try { localStorage.setItem("lang", b.dataset.lang); } catch (e) {}
-          var p = params(); p.delete("lang");
-          var qs = p.toString();
-          location.href = location.pathname + (qs ? "?" + qs : "") + location.hash;
-        };
-      });
+      $(".langs select", head).onchange = function () {
+        try { localStorage.setItem("lang", this.value); } catch (e) {}
+        var p = params(); p.delete("lang");
+        var qs = p.toString(); location.href = location.pathname + (qs ? "?" + qs : "") + location.hash;
+        if (location.hash) location.reload();
+      };
       $$("[data-logout]", head).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); signOut(); location.href = "index.html"; }; });
       $("#burger").onclick = function () { document.body.classList.toggle("menu-open"); };
       $("#nav").onclick = function (e) { if (e.target.tagName === "A") document.body.classList.remove("menu-open"); };
@@ -315,29 +284,32 @@
     var foot = $("#site-footer");
     if (foot) {
       foot.innerHTML =
-        '<div class="orn-line"></div>' +
-        '<div class="wrap foot-row">' +
-          '<a class="logo" href="index.html">' + LOGO_SVG + LOGO_TXT + '</a>' +
-          '<div class="foot-links"><a href="catalog.html">' + t("nav_catalog") + '</a><a href="requests.html">' + t("nav_requests") + '</a>' +
-            '<a href="tariffs.html">' + t("nav_tariffs") + '</a><a href="faq.html">FAQ</a>' +
-            '<a href="' + (S ? "cabinet.html" : "login.html") + '">' + (S ? t("cabinet") : t("login")) + '</a></div>' +
-          '<p>© ' + new Date().getFullYear() + ' b2bcentralasia. ' + t("footer_rights") + '</p>' +
-        '</div><div class="wrap foot-cont" id="foot-cont" hidden></div>';
+        '<div class="wrap"><div class="foot-row"><a class="logo" href="index.html">' + LOGO_SVG + LOGO_TXT + '</a>' +
+          '<div class="foot-links">' + NAV.map(function (n) { return navLink(n); }).join("") + navLink(["", "faq.html", "faq_title"]) + '</div><div class="foot-cont" id="foot-cont"></div></div>' +
+          '<div class="foot-row low"><p>© ' + new Date().getFullYear() + ' b2bcentralasia. ' + t("footer_rights") + '</p><div class="foot-links">' + NAV_MORE.slice(1).map(function (n) { return navLink(n); }).join("") + '</div></div></div>';
+      if (!$(".tabbar")) {
+        var tb = document.createElement("nav"); tb.className = "tabbar";
+        tb.innerHTML = [["home", "index.html", "tb_home", "home"], ["catalog", "catalog.html", "nav_catalog", "grid"], ["requests", "requests.html", "nav_requests", "doc"], ["tariffs", "tariffs.html", "nav_tariffs", "layers"], ["cabinet", S ? "cabinet.html" : "login.html", "cabinet", "user"]].map(function (x) {
+          var on = page === x[0] || (x[0] === "cabinet" && page === "login") || (x[0] === "catalog" && page === "supplier");
+          return '<a href="' + x[1] + '"' + (on ? ' class="on"' : "") + '>' + ico(x[3]) + '<span>' + t(x[2]) + '</span></a>';
+        }).join("");
+        document.body.appendChild(tb);
+      }
       siteSettings().then(function (o) {
         var h = contactLinks(o); if (!h) return;
-        $("#foot-cont").innerHTML = h; $("#foot-cont").hidden = false;
+        $("#foot-cont").innerHTML = h;
       });
     }
     document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
-    applyT(document);
+    applyT(document); drawIcons(document);
   }
   function applyT(root) {
     $$("[data-t]", root).forEach(function (el) { el.innerHTML = t(el.dataset.t); });
     $$("[data-tph]", root).forEach(function (el) { el.placeholder = t(el.dataset.tph); });
   }
   function contactLinks(o) {
-    var tg = String(o.contact_telegram || "").trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, ""), em = String(o.contact_email || "").trim();
-    return (em ? '<a href="mailto:' + esc(em) + '">✉️ ' + esc(em) + '</a>' : "") + (tg ? '<a target="_blank" rel="noopener" href="https://t.me/' + encodeURIComponent(tg) + '">✈️ @' + esc(tg) + '</a>' : "");
+    var tg = String(o.contact_telegram || "").trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, ""), em = String(o.contact_email || "").trim(), ph = String(o.contact_phone || "").trim();
+    return (ph ? '<a href="tel:+' + ph.replace(/\D/g, "") + '">📞 ' + esc(ph) + '</a>' : "") + (em ? '<a href="mailto:' + esc(em) + '">✉️ ' + esc(em) + '</a>' : "") + (tg ? '<a target="_blank" rel="noopener" href="https://t.me/' + encodeURIComponent(tg) + '">✈️ @' + esc(tg) + '</a>' : "");
   }
   function demoNotice() {
     if (HAS_DB) return;
@@ -360,7 +332,7 @@
     return '<a class="s-card' + (isPrem(s) ? " is-prem" : "") + '" href="supplier.html?s=' + encodeURIComponent(s.slug) + '" style="--c:' + (COUNTRY_DOT[s.country_code] || "#d6a446") + '">' +
       '<div class="s-top">' + logoHtml(s) +
         '<div class="s-meta"><h3>' + esc(s.name) + '</h3>' +
-        '<div class="s-loc">' + (COUNTRY_FLAG[s.country_code] || "") + ' ' + esc(ctry ? tr(ctry.name) : s.country_code) + (s.city ? " · " + esc(s.city) : "") + '</div></div>' +
+        '<div class="s-loc">' + flag(s.country_code) + ' ' + esc(ctry ? tr(ctry.name) : s.country_code) + (s.city ? " · " + esc(s.city) : "") + '</div></div>' +
       '</div>' +
       (extra ? '<div class="p-meta">' + extra + '</div>' : "") +
       '<p class="s-desc">' + esc(tr(s.description)) + '</p>' +
@@ -382,19 +354,13 @@
       '<div class="r-meta">' +
         (r.quantity ? '<span>' + t("rq_qty") + ': <b>' + esc(r.quantity) + '</b></span>' : "") +
         (r.budget ? '<span>' + t("rq_budget") + ': <b>' + esc(r.budget) + '</b></span>' : "") +
-        (ctry ? '<span>' + (COUNTRY_FLAG[r.country_code] || "") + ' ' + esc(tr(ctry.name)) + '</span>' : "") +
+        (ctry ? '<span>' + flag(r.country_code) + ' ' + esc(tr(ctry.name)) + '</span>' : "") +
         (cat ? '<span>' + esc(cat.icon || "") + ' ' + esc(tr(cat.name)) + '</span>' : "") +
         (r.deadline ? '<span>' + t("rq_until") + ': <b>' + fmtDate(r.deadline) + '</b></span>' : "") +
         '<span>' + fmtDate(r.created_at) + '</span>' +
       '</div></a>';
   }
   var RFQ_FIELDS = "id,title,description,category_id,country_code,quantity,budget,deadline,status,responses_count,buyer_company,created_at";
-
-  function companiesWord(n) {
-    if (lang === "ru") { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "компания" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "компании" : "компаний"; }
-    if (lang === "en") return n === 1 ? "company" : "companies";
-    return t("companies");
-  }
 
   // ========== ГЛАВНАЯ ==========
   function pageHome() {
@@ -405,25 +371,22 @@
     };
     $("#hero-mode").onchange = function () { var hs = this.value === "hs"; $("#hero-q").placeholder = t(hs ? "f_hs_ph" : "search_ph"); $("#hero-q").inputMode = hs ? "numeric" : "search"; };
     loadAll().then(function (d) {
-      var m = maps(d), count = {};
-      d.suppliers.forEach(function (s) { count[s.country_code] = (count[s.country_code] || 0) + 1; });
+      var m = maps(d), PH = ["construction", "furniture", "metals", "machinery"], n = {}, catOf = {};
+      d.suppliers.forEach(function (s) { catOf[s.id] = s.category_id; });
+      (d.products || []).forEach(function (x) { var c = catOf[x.supplier_id]; if (c) n[c] = (n[c] || 0) + 1; });
+      var co = {}; d.suppliers.forEach(function (s) { if (s.category_id) co[s.category_id] = (co[s.category_id] || 0) + 1; });
       $("#st-s").textContent = d.suppliers.length;
-      $("#st-v").textContent = d.suppliers.filter(function (s) { return s.is_verified; }).length;
-      var cities = t("cities");
-      var sorted = d.countries.slice().sort(function (a, b) { return tr(a.name).localeCompare(tr(b.name), LOCALE); });
-      $("#countries-grid").innerHTML = sorted.map(function (c) {
-        return '<a class="cx" href="catalog.html?country=' + c.code + '" style="--c:' + (COUNTRY_COLOR[c.code] || "#d6a446") + '">' +
-          '<div class="cx-art">' + countryArt(c.code) + '</div>' +
-          '<div class="cx-body"><b>' + esc(tr(c.name)) + '</b><small>' + esc((cities && cities[c.code]) || "") + '</small>' +
-          '<small>' + (count[c.code] || 0) + ' ' + companiesWord(count[c.code] || 0) + '</small>' +
-          '<span class="cx-go">' + t("go") + ' →</span></div></a>';
+      $("#st-p").textContent = (d.products || []).length;
+      $("#hx-flags").innerHTML = d.countries.slice().sort(function (a, b) { return tr(a.name).localeCompare(tr(b.name), LOCALE); }).map(function (c) {
+        return '<a href="catalog.html?country=' + c.code + '">' + flag(c.code) + '<span>' + esc(tr(c.name)) + '</span></a>';
       }).join("");
-      var fl = $("#hx-flags");
-      if (fl) fl.innerHTML = sorted.map(function (c) {
-        return '<a href="catalog.html?country=' + c.code + '"><span>' + (COUNTRY_FLAG[c.code] || "") + '</span>' + esc(tr(c.name)) + '</a>';
+      var ph = PH.map(function (g) { return d.categories.filter(function (k) { return k.slug === g; })[0]; }).filter(Boolean);
+      $("#cats-photo").innerHTML = ph.map(function (k) {
+        return '<a class="pc" href="catalog.html?cat=' + encodeURIComponent(k.slug) + '"><div class="pc-i"><img src="cat-' + k.slug + '.webp" alt="" loading="lazy" decoding="async"></div><div class="pc-b">' + ico(k.slug) + '<b>' + esc(tr(k.name)) + '</b>' +
+          '<small>' + (co[k.id] ? t("st_sup2") + ": " + co[k.id] + (n[k.id] ? " · " + t("st_prod2") + ": " + n[k.id] : "") : "") + '</small><i>' + ico("arrow") + '</i></div></a>';
       }).join("");
-      $("#cats-grid").innerHTML = d.categories.map(function (k) {
-        return '<a class="k-card" href="catalog.html?cat=' + encodeURIComponent(k.slug) + '"><span>' + esc(k.icon || "•") + '</span>' + esc(tr(k.name)) + '</a>';
+      $("#cats-grid").innerHTML = d.categories.filter(function (k) { return ph.indexOf(k) < 0; }).map(function (k) {
+        return '<a class="k-card" href="catalog.html?cat=' + encodeURIComponent(k.slug) + '"><span>' + ico(k.slug) + '</span>' + esc(tr(k.name)) + '</a>';
       }).join("");
       var feat = d.suppliers.filter(function (s) { return s.is_verified || isPrem(s); }).slice(0, 6);
       $("#feat-sec").hidden = !feat.length;
@@ -431,12 +394,10 @@
       demoNotice();
       if (!HAS_DB) return;
       api("rfqs?select=" + RFQ_FIELDS + "&status=eq.open&order=created_at.desc&limit=4").then(function (rows) {
-        $("#st-r").textContent = rows.length >= 4 ? "4+" : rows.length;
         if (!rows.length) return;
         $("#rfq-sec").hidden = false;
         $("#rfq-home").innerHTML = rows.map(function (r) { return rfqCard(r, m); }).join("");
       }).catch(function () {});
-      api("rfqs?select=id&status=eq.open", { prefer: "count=exact" }).then(function (rows) { $("#st-r").textContent = rows.length; }).catch(function () {});
     });
   }
 
@@ -516,6 +477,8 @@
       fc.onchange = fk.onchange = fv.onchange = fr.onchange = fs.onchange = apply;
       $("#f-form").onsubmit = function (e) { e.preventDefault(); q.blur(); apply(); };
       $("#f-reset").onclick = function () { q.value = ""; fc.value = ""; fk.value = ""; fh.value = ""; fr.value = ""; fs.value = "rec"; fv.checked = false; apply(); };
+      $("#f-more").onclick = function () { $("#f-form").classList.toggle("open"); };
+      if (fc.value || fk.value || fh.value || fr.value || fv.checked) $("#f-form").classList.add("open");
       apply();
       demoNotice();
     });
@@ -570,7 +533,7 @@
           '</div></div></div>' +
         '<div class="sp-grid">' +
           '<div class="panel"><h2>' + t("sp_about") + '</h2><p class="sp-desc">' + (esc(tr(s.description)) || t("sp_nodesc")) + '</p>' +
-            '<dl class="facts"><dt>' + t("sp_country") + '</dt><dd>' + (COUNTRY_FLAG[s.country_code] || "") + ' ' + esc(ctry ? tr(ctry.name) : s.country_code) + '</dd>' +
+            '<dl class="facts"><dt>' + t("sp_country") + '</dt><dd>' + flag(s.country_code) + ' ' + esc(ctry ? tr(ctry.name) : s.country_code) + '</dd>' +
               (s.city ? '<dt>' + t("sp_city") + '</dt><dd>' + esc(s.city) + '</dd>' : "") +
               (cat ? '<dt>' + t("sp_cat") + '</dt><dd>' + esc(tr(cat.name)) + '</dd>' : "") +
               (s.deals_count ? '<dt>' + t("sp_deals") + '</dt><dd>' + s.deals_count + '</dd>' : "") + '</dl></div>' +
@@ -876,7 +839,7 @@
                     (s.is_verified ? '<span class="ver">✓ ' + t("verified") + '</span>' : "") + '</div>' +
                     '<div class="r-meta">' + (x.price ? '<span>' + t("rq_r_price") + ': <b>' + esc(x.price) + '</b></span>' : "") +
                       (x.delivery_time ? '<span>' + t("rq_r_time") + ': <b>' + esc(x.delivery_time) + '</b></span>' : "") +
-                      '<span>' + (COUNTRY_FLAG[s.country_code] || "") + ' ' + esc(s.city || "") + '</span><span>' + fmtDate(x.created_at) + '</span></div>' +
+                      '<span>' + flag(s.country_code) + ' ' + esc(s.city || "") + '</span><span>' + fmtDate(x.created_at) + '</span></div>' +
                     '<p>' + esc(x.message) + '</p>' + dealLink(dl, x.id) +
                     (!live[r.id] && r.status !== "hidden" && s.name ? '<div class="actions" style="margin-top:12px"><button class="btn gold sm" data-accept="' + x.id + '">✓ ' + t("dl_accept") + '</button></div>' : "") +
                     '<div class="cbtns">' + contactBtns(s) + '</div></div>';
@@ -957,7 +920,7 @@
       }).catch(function (err) { body.innerHTML = '<div class="msg err" style="display:block">' + esc(errText(err)) + '</div>'; });
     }
     function dealView(body, id) {
-      var x, buy, rev = null, last = 0, stamp = "";
+      var x, buy, rev = null, last = 0, stamp = "", day = "";
       function load() {
         return Promise.all([api("deals?select=*&id=eq." + id), api("reviews?select=stars,body,author_company,created_at&deal_id=eq." + id)]).then(function (r) {
           x = r[0] && r[0][0]; rev = r[1] && r[1][0] || null;
@@ -971,7 +934,7 @@
         body.innerHTML = '<a class="back" href="#deals">' + t("dl_back") + '</a><div class="deal-grid"><div id="dl-top"></div>' +
           '<div class="box chat"><div class="sec-t" style="margin-top:0">' + t("dl_chat") + ' · ' + esc((buy ? x.supplier_name : x.buyer_company) || "—") + '</div>' +
           '<div class="chat-log" id="ch-log"><div class="muted" id="ch-empty">' + t("dl_chat_empty") + '</div></div>' +
-          '<form class="chat-form" id="ch-form"><textarea class="inp" id="ch-in" rows="1" maxlength="2000" required placeholder="' + esc(t("dl_chat_ph")) + '"></textarea><button class="btn gold" id="ch-send" aria-label="' + esc(t("dl_send")) + '">➤</button></form><div class="msg" id="m-ch"></div></div></div>';
+          '<form class="chat-form" id="ch-form"><textarea class="inp" id="ch-in" rows="1" maxlength="2000" required placeholder="' + esc(t("dl_chat_ph")) + '"></textarea><button class="btn gold" id="ch-send" aria-label="' + esc(t("dl_send")) + '">' + ico("send") + '</button></form><div class="msg" id="m-ch"></div></div></div>';
         top();
         var inp = $("#ch-in");
         $("#ch-form").onsubmit = function (e) {
@@ -985,6 +948,9 @@
           if (!alive()) { clearInterval(chatTimer); return; }
           if (document.hidden) return;
           pull();
+          if ($(".bub.me:not(.read)")) api("deal_messages?select=id&deal_id=eq." + id + "&sender_id=eq." + S.uid + "&read_at=not.is.null&order=id.desc&limit=1").then(function (r) {
+            if (r[0]) $$(".bub.me").forEach(function (b) { if (+b.dataset.id <= r[0].id) b.classList.add("read"); });
+          }).catch(function () {});
           api("deals?select=updated_at&id=eq." + id).then(function (r) { if (r[0] && r[0].updated_at !== stamp) return load().then(top); }).catch(function () {});
         }, 6000);
       }).catch(function (err) { body.innerHTML = '<div class="msg err" style="display:block">' + esc(errText(err)) + '</div>'; });
@@ -996,7 +962,9 @@
           var log = $("#ch-log"); if (!alive() || !log || !rows.length) return;
           var em = $("#ch-empty"); if (em) em.remove();
           log.insertAdjacentHTML("beforeend", rows.map(function (m) {
-            return '<div class="bub' + (m.sender_id === S.uid ? " me" : "") + '">' + esc(m.body) + '<small>' + fmtTime(m.created_at) + '</small></div>';
+            var dd = new Date(m.created_at), ds = dd.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }), sep = ds !== day ? '<div class="day">' + ds + '</div>' : ""; day = ds;
+            var me = m.sender_id === S.uid;
+            return sep + '<div class="bub' + (me ? " me" + (m.read_at ? " read" : "") : "") + '" data-id="' + m.id + '">' + esc(m.body) + '<small>' + dd.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }) + '</small></div>';
           }).join(""));
           last = rows[rows.length - 1].id; log.scrollTop = log.scrollHeight;
           if (rows.some(function (m) { return m.sender_id !== S.uid && !m.read_at; })) return api("rpc/deal_read", { method: "POST", body: { p_deal: id } }).then(unread);
@@ -1010,14 +978,14 @@
         var at = { agreement: x.created_at, paid: x.paid_at, shipped: x.shipped_at, completed: x.completed_at };
         var next = off ? null : { agreement: buy ? "paid" : null, paid: buy ? null : "shipped", shipped: buy ? "completed" : null }[x.status];
         el.innerHTML = '<div class="box"><div class="resp-head"><h2 class="deal-t">№' + x.num + ' · ' + esc(x.title) + '</h2>' + dealBadge(x.status) + '</div>' +
-          '<dl class="facts"><dt>' + t("role_sup") + '</dt><dd>' + esc(x.supplier_name || "—") + '</dd><dt>' + t("role_buy") + '</dt><dd>' + esc(x.buyer_company || "—") + '</dd>' +
-            (x.quantity ? '<dt>' + t("rq_qty") + '</dt><dd>' + esc(x.quantity) + '</dd>' : "") + (x.price ? '<dt>' + t("rq_r_price") + '</dt><dd>' + esc(x.price) + '</dd>' : "") +
-            (x.delivery_time ? '<dt>' + t("rq_r_time") + '</dt><dd>' + esc(x.delivery_time) + '</dd>' : "") + '</dl>' +
+          '<dl class="facts fi"><dt>' + ico("building") + t("role_sup") + '</dt><dd>' + esc(x.supplier_name || "—") + '</dd><dt>' + ico("user") + t("role_buy") + '</dt><dd>' + esc(x.buyer_company || "—") + '</dd>' +
+            (x.quantity ? '<dt>' + ico("box") + t("rq_qty") + '</dt><dd>' + esc(x.quantity) + '</dd>' : "") + (x.price ? '<dt>' + ico("tag") + t("rq_r_price") + '</dt><dd>' + esc(x.price) + '</dd>' : "") +
+            (x.delivery_time ? '<dt>' + ico("cal") + t("rq_r_time") + '</dt><dd>' + esc(x.delivery_time) + '</dd>' : "") + '</dl>' +
           '<ol class="steps">' + steps.map(function (k, i) {
             return '<li class="' + (at[k] ? "done" : "") + (!off && i === cur ? " cur" : "") + '"><b>' + t("ds_" + k) + '</b><small>' + (at[k] ? fmtTime(at[k]) : "") + '</small></li>';
           }).join("") + (off ? '<li class="bad"><b>' + t("ds_cancelled") + '</b><small>' + fmtTime(x.cancelled_at) + '</small></li>' : "") + '</ol>' +
-          (off ? "" : '<p class="hint" style="font-size:13px">' + t("dh_" + x.status + (buy ? "_b" : "_s")) + '</p>') +
-          '<div class="actions">' + (next ? '<button class="btn gold" data-next="' + next + '">' + t("da_" + next) + '</button>' : "") +
+          (off ? "" : '<p class="note">' + ico("info") + '<span>' + t("dh_" + x.status + (buy ? "_b" : "_s")) + '</span></p>') +
+          '<div class="actions">' + (next ? '<button class="btn gold" data-next="' + next + '">' + ico({ paid: "check", shipped: "truck", completed: "box" }[next]) + t("da_" + next) + '</button>' : "") +
             (x.status === "agreement" ? '<button class="btn red" data-next="cancelled">' + t("da_cancelled") + '</button>' : "") + '</div>' +
           '<div class="hint">' + t("dl_nomoney") + '</div><div class="msg" id="m-dl"></div></div><div id="dl-rev"></div>';
         $$("[data-next]", el).forEach(function (b) {
@@ -1150,7 +1118,7 @@
           '<dl class="facts">' +
             (x.quantity ? '<dt>' + t("rq_qty") + '</dt><dd>' + esc(x.quantity) + '</dd>' : "") +
             (x.budget ? '<dt>' + t("rq_budget") + '</dt><dd>' + esc(x.budget) + '</dd>' : "") +
-            (ctry ? '<dt>' + t("rq_country") + '</dt><dd>' + (COUNTRY_FLAG[x.country_code] || "") + ' ' + esc(tr(ctry.name)) + '</dd>' : "") +
+            (ctry ? '<dt>' + t("rq_country") + '</dt><dd>' + flag(x.country_code) + ' ' + esc(tr(ctry.name)) + '</dd>' : "") +
             (cat ? '<dt>' + t("rq_cat") + '</dt><dd>' + esc(cat.icon || "") + ' ' + esc(tr(cat.name)) + '</dd>' : "") +
             (x.deadline ? '<dt>' + t("rq_deadline") + '</dt><dd>' + fmtDate(x.deadline) + '</dd>' : "") +
             (x.buyer_company ? '<dt>' + t("rq_from") + '</dt><dd>' + esc(x.buyer_company) + '</dd>' : "") +
@@ -1182,7 +1150,10 @@
           el.innerHTML = '<h2>' + t("rq_resp_your") + '</h2><div class="resp"><div class="r-meta">' +
             (mine.price ? '<span>' + t("rq_r_price") + ': <b>' + esc(mine.price) + '</b></span>' : "") +
             (mine.delivery_time ? '<span>' + t("rq_r_time") + ': <b>' + esc(mine.delivery_time) + '</b></span>' : "") +
-            '<span>' + fmtDate(mine.created_at) + '</span></div><p>' + esc(mine.message) + '</p></div>';
+            '<span>' + fmtDate(mine.created_at) + '</span></div><p>' + esc(mine.message) + '</p></div><div id="rs-deal"></div>';
+          api("deals?select=id,num,status&response_id=eq." + mine.id + "&order=num.desc&limit=1").then(function (d) {
+            if (d[0]) $("#rs-deal").innerHTML = '<div class="actions"><a class="btn gold" href="cabinet.html#deal-' + d[0].id + '">🤝 ' + t("dl_one") + ' №' + d[0].num + ' →</a>' + dealBadge(d[0].status) + '</div>';
+          }).catch(function () {});
           return;
         }
         if (x.status !== "open") { note(t("rq_closed_note")); return; }
@@ -1206,7 +1177,9 @@
 
   // ========== ТАРИФЫ ==========
   function pageTariffs() {
-    siteSettings().then(function (o) { $("#tf-price").textContent = String(o.premium_price || "").trim() || t("tf_price_req"); });
+    siteSettings().then(function (o) { 
+      $("#tf-price").innerHTML = (String(o.premium_price || "").trim() || t("tf_price_req")).split("·").map(function (v, i) { return '<' + (i ? "small" : "b") + '>' + esc(v.trim()) + '</' + (i ? "small" : "b") + '>'; }).join("");
+    });
     var box = $("#tf-act");
     function note(text, href, label) { box.innerHTML = '<p>' + text + '</p>' + (href ? '<a class="btn gold block" href="' + href + '">' + label + '</a>' : ""); }
     if (!S) { note(t("tf_need_login"), "login.html?mode=register&role=supplier&next=tariffs.html", t("cta_sup2")); return; }
