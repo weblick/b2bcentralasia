@@ -1,4 +1,4 @@
-/* b2bcentralasia — общий код сайта (этап 2: вход, кабинеты, товары, запросы) */
+/* b2bcentralasia — общий код сайта (этап 3: сделки, чат, отзывы, тарифы, фильтры) */
 (function () {
   "use strict";
 
@@ -119,6 +119,11 @@
     if (/RFQ_CLOSED/.test(m)) return t("rq_closed_note");
     if (/OWN_RFQ/.test(m)) return t("rq_own");
     if (/rfq_responses_rfq_id_supplier_id_key/.test(m)) return t("rq_r_done");
+    if (/DEAL_EXISTS/.test(m)) return t("dl_e_exists");
+    if (/SUPPLIER_GONE/.test(m)) return t("dl_e_gone");
+    if (/BAD_STEP|NOT_ALLOWED/.test(m)) return t("dl_e_step");
+    if (/TOO_MANY_MESSAGES/.test(m)) return t("dl_e_many");
+    if (/tariff_one_new/.test(m)) return t("tf_wait");
     if (/invalid_credentials|Invalid login/i.test(m + c)) return t("e_login");
     if (/user_already_exists|already registered/i.test(m + c)) return t("e_exists");
     if (/email_not_confirmed|Email not confirmed/i.test(m + c)) return t("e_email_conf");
@@ -157,6 +162,25 @@
   };
 
   // ---------- ПУБЛИЧНЫЕ ДАННЫЕ ----------
+  var SUP_FIELDS = "id,slug,name,country_code,city,category_id,description,logo_url,phone,email,telegram,whatsapp,instagram,website,is_verified,is_test";
+  var SUP_NEW = ",premium_until,rating,reviews_count,deals_count,created_at";
+  var settingsP = null;
+  function siteSettings() {
+    if (!settingsP) settingsP = !HAS_DB ? Promise.resolve({}) : api("site_settings?select=key,value").then(function (r) { var o = {}; r.forEach(function (x) { o[x.key] = x.value; }); return o; }).catch(function () { return {}; });
+    return settingsP;
+  }
+  function isPrem(s) { return !!(s && s.premium_until && new Date(s.premium_until) > new Date()); }
+  // порядок «рекомендуемые»: Premium → проверенные → рейтинг → название
+  function byRank(a, b) {
+    return (isPrem(b) - isPrem(a)) || (!!b.is_verified - !!a.is_verified) || ((+b.rating || 0) - (+a.rating || 0)) || String(a.name).localeCompare(String(b.name));
+  }
+  function starsHtml(s) {
+    if (!s.reviews_count) return "";
+    return '<span class="rate" title="' + esc(t("rv_title")) + '">★ ' + Number(s.rating).toFixed(1) + ' <small>(' + s.reviews_count + ')</small></span>';
+  }
+  function premHtml(s) { return isPrem(s) ? '<span class="prem">★ Premium</span>' : ""; }
+  function starRow(n) { return '<span class="stars">' + "★★★★★".slice(0, n) + '<i>' + "★★★★★".slice(n) + '</i></span>'; }
+
   var cache = null;
   function loadAll() {
     if (cache) return cache;
@@ -164,9 +188,10 @@
     cache = Promise.all([
       api("countries?select=code,name,sort&order=sort"),
       api("categories?select=id,slug,name,icon,sort&order=sort"),
-      api("suppliers?select=id,slug,name,country_code,city,category_id,description,logo_url,phone,email,telegram,whatsapp,instagram,website,is_verified,is_test&status=eq.approved&order=is_verified.desc,name&limit=2000"),
+      api("suppliers?select=" + SUP_FIELDS + SUP_NEW + "&status=eq.approved&order=is_verified.desc,name&limit=2000")
+        .catch(function (e) { if (!/premium_until|rating|created_at|42703/.test(e.message + e.code)) throw e; return api("suppliers?select=" + SUP_FIELDS + "&status=eq.approved&order=is_verified.desc,name&limit=2000"); }),
       api("products?select=supplier_id,name,hs_code&is_active=eq.true&limit=10000").catch(function () { return []; })
-    ]).then(function (r) { return { countries: r[0], categories: r[1], suppliers: r[2], products: r[3] }; })
+    ]).then(function (r) { return { countries: r[0], categories: r[1], suppliers: r[2].sort(byRank), products: r[3] }; })
       .catch(function (e) {
         console.error("Supabase error:", e);
         if (/SESSION_EXPIRED/.test(e.message)) { cache = null; return loadAll(); }
@@ -248,7 +273,7 @@
     ["tenders", "soon.html?p=tenders", "nav_tenders"],
     ["plans", "soon.html?p=plans", "nav_plans"],
     ["prices", "soon.html?p=prices", "nav_prices"],
-    ["tariffs", "soon.html?p=tariffs", "nav_tariffs"]
+    ["tariffs", "tariffs.html", "nav_tariffs"]
   ];
 
   function renderChrome(page) {
@@ -294,9 +319,14 @@
         '<div class="wrap foot-row">' +
           '<a class="logo" href="index.html">' + LOGO_SVG + LOGO_TXT + '</a>' +
           '<div class="foot-links"><a href="catalog.html">' + t("nav_catalog") + '</a><a href="requests.html">' + t("nav_requests") + '</a>' +
+            '<a href="tariffs.html">' + t("nav_tariffs") + '</a><a href="faq.html">FAQ</a>' +
             '<a href="' + (S ? "cabinet.html" : "login.html") + '">' + (S ? t("cabinet") : t("login")) + '</a></div>' +
           '<p>© ' + new Date().getFullYear() + ' b2bcentralasia. ' + t("footer_rights") + '</p>' +
-        '</div>';
+        '</div><div class="wrap foot-cont" id="foot-cont" hidden></div>';
+      siteSettings().then(function (o) {
+        var h = contactLinks(o); if (!h) return;
+        $("#foot-cont").innerHTML = h; $("#foot-cont").hidden = false;
+      });
     }
     document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
     applyT(document);
@@ -304,6 +334,10 @@
   function applyT(root) {
     $$("[data-t]", root).forEach(function (el) { el.innerHTML = t(el.dataset.t); });
     $$("[data-tph]", root).forEach(function (el) { el.placeholder = t(el.dataset.tph); });
+  }
+  function contactLinks(o) {
+    var tg = String(o.contact_telegram || "").trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, ""), em = String(o.contact_email || "").trim();
+    return (em ? '<a href="mailto:' + esc(em) + '">✉️ ' + esc(em) + '</a>' : "") + (tg ? '<a target="_blank" rel="noopener" href="https://t.me/' + encodeURIComponent(tg) + '">✈️ @' + esc(tg) + '</a>' : "");
   }
   function demoNotice() {
     if (HAS_DB) return;
@@ -323,7 +357,7 @@
   }
   function card(s, m, extra) {
     var cat = m.k[s.category_id], ctry = m.c[s.country_code];
-    return '<a class="s-card" href="supplier.html?s=' + encodeURIComponent(s.slug) + '" style="--c:' + (COUNTRY_DOT[s.country_code] || "#d6a446") + '">' +
+    return '<a class="s-card' + (isPrem(s) ? " is-prem" : "") + '" href="supplier.html?s=' + encodeURIComponent(s.slug) + '" style="--c:' + (COUNTRY_DOT[s.country_code] || "#d6a446") + '">' +
       '<div class="s-top">' + logoHtml(s) +
         '<div class="s-meta"><h3>' + esc(s.name) + '</h3>' +
         '<div class="s-loc">' + (COUNTRY_FLAG[s.country_code] || "") + ' ' + esc(ctry ? tr(ctry.name) : s.country_code) + (s.city ? " · " + esc(s.city) : "") + '</div></div>' +
@@ -332,11 +366,13 @@
       '<p class="s-desc">' + esc(tr(s.description)) + '</p>' +
       '<div class="s-foot">' +
         (cat ? '<span class="chip">' + esc(cat.icon || "") + ' ' + esc(tr(cat.name)) + '</span>' : "") +
-        (s.is_verified ? '<span class="ver">✓ ' + t("verified") + '</span>' : "") +
+        premHtml(s) + (s.is_verified ? '<span class="ver">✓ ' + t("verified") + '</span>' : "") + starsHtml(s) +
         (s.is_test ? '<span class="test">' + t("test_tag") + '</span>' : "") +
       '</div></a>';
   }
   function statusBadge(st) { return '<span class="badge-st ' + esc(st) + '">' + t("st_" + st) + '</span>'; }
+  function dealBadge(st) { return '<span class="badge-st d-' + esc(st) + '">' + t("ds_" + st) + '</span>'; }
+  function fmtTime(d) { try { return new Date(d).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d || ""; } }
   function rfqCard(r, m) {
     var cat = m && m.k[r.category_id], ctry = m && m.c[r.country_code];
     return '<a class="rfq" href="requests.html?id=' + r.id + '">' +
@@ -365,8 +401,9 @@
     $("#hero-search").onsubmit = function (e) {
       e.preventDefault();
       var q = $("#hero-q").value.trim();
-      location.href = "catalog.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+      location.href = "catalog.html" + (q ? "?" + ($("#hero-mode").value === "hs" ? "hs=" : "q=") + encodeURIComponent(q) : "");
     };
+    $("#hero-mode").onchange = function () { var hs = this.value === "hs"; $("#hero-q").placeholder = t(hs ? "f_hs_ph" : "search_ph"); $("#hero-q").inputMode = hs ? "numeric" : "search"; };
     loadAll().then(function (d) {
       var m = maps(d), count = {};
       d.suppliers.forEach(function (s) { count[s.country_code] = (count[s.country_code] || 0) + 1; });
@@ -388,7 +425,7 @@
       $("#cats-grid").innerHTML = d.categories.map(function (k) {
         return '<a class="k-card" href="catalog.html?cat=' + encodeURIComponent(k.slug) + '"><span>' + esc(k.icon || "•") + '</span>' + esc(tr(k.name)) + '</a>';
       }).join("");
-      var feat = d.suppliers.filter(function (s) { return s.is_verified; }).slice(0, 6);
+      var feat = d.suppliers.filter(function (s) { return s.is_verified || isPrem(s); }).slice(0, 6);
       $("#feat-sec").hidden = !feat.length;
       $("#feat-grid").innerHTML = feat.map(function (s) { return card(s, m); }).join("");
       demoNotice();
@@ -406,7 +443,8 @@
   // ========== КАТАЛОГ ==========
   function pageCatalog() {
     var p = params();
-    var q = $("#f-q"), fc = $("#f-country"), fk = $("#f-cat"), fv = $("#f-ver");
+    var q = $("#f-q"), fc = $("#f-country"), fk = $("#f-cat"), fv = $("#f-ver"), fh = $("#f-hs"), fr = $("#f-rate"), fs = $("#f-sort");
+    fh.value = p.get("hs") || "";
     q.value = p.get("q") || "";
     fv.checked = p.get("verified") === "1";
     loadAll().then(function (d) {
@@ -417,6 +455,10 @@
       }).join("");
       fc.value = p.get("country") || "";
       fk.value = p.get("cat") || "";
+      fr.innerHTML = '<option value="">' + t("f_rate_any") + '</option><option value="4">★ 4+</option><option value="3">★ 3+</option>';
+      fs.innerHTML = ["rec", "rate", "new", "name"].map(function (k) { return '<option value="' + k + '">' + t("sort_" + k) + '</option>'; }).join("");
+      fr.value = p.get("rate") || ""; if (!fr.value) fr.value = "";
+      fs.value = p.get("sort") || "rec"; if (!fs.value) fs.value = "rec";
       var slugToId = {};
       d.categories.forEach(function (k) { slugToId[k.slug] = k.id; });
       var prodBy = {};
@@ -434,12 +476,18 @@
 
       function apply() {
         var words = norm(q.value).split(/\s+/).filter(Boolean);
-        var cc = fc.value, kid = fk.value ? slugToId[fk.value] : null, ver = fv.checked;
-        var list = [];
-        d.suppliers.forEach(function (s) {
+        var cc = fc.value, kid = fk.value ? slugToId[fk.value] : null, ver = fv.checked, hs = fh.value.replace(/\D/g, ""), rate = Number(fr.value) || 0;
+        var list = [], src = d.suppliers.slice();
+        if (fs.value === "rate") src.sort(function (a, b) { return ((+b.rating || 0) - (+a.rating || 0)) || (b.reviews_count || 0) - (a.reviews_count || 0) || byRank(a, b); });
+        if (fs.value === "new") src.sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); });
+        if (fs.value === "name") src.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), LOCALE); });
+        src.forEach(function (s) {
           if (cc && s.country_code !== cc) return;
           if (kid && s.category_id !== kid) return;
           if (ver && !s.is_verified) return;
+          if (rate && !(+s.rating >= rate)) return;
+          var hp = hs ? s._prods.filter(function (x) { return String(x.hs_code || "").replace(/\D/g, "").indexOf(hs) === 0; })[0] : null;
+          if (hs && !hp) return;
           var all = s._h + " " + s._ph;
           if (!words.every(function (w) { return hit(all, w); })) return;
           var extra = "";
@@ -447,6 +495,7 @@
             var pm = s._prods.filter(function (x) { var h = norm(x.name + " " + (x.hs_code || "")); return words.some(function (w) { return hit(h, w); }); })[0];
             if (pm) extra = t("match_product") + ': <b>' + esc(pm.name) + '</b>' + (pm.hs_code ? ' <span class="hs">' + esc(pm.hs_code) + '</span>' : "");
           }
+          if (hp) extra = t("match_product") + ': <b>' + esc(hp.name) + '</b> <span class="hs">' + esc(hp.hs_code) + '</span>';
           list.push(card(s, m, extra));
         });
         $("#count").textContent = t("found") + ": " + list.length;
@@ -456,14 +505,17 @@
         if (cc) np.set("country", cc);
         if (fk.value) np.set("cat", fk.value);
         if (ver) np.set("verified", "1");
+        if (hs) np.set("hs", hs);
+        if (rate) np.set("rate", rate);
+        if (fs.value !== "rec") np.set("sort", fs.value);
         var qs = np.toString();
         history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
       }
       var timer;
-      q.oninput = function () { clearTimeout(timer); timer = setTimeout(apply, 200); };
-      fc.onchange = fk.onchange = fv.onchange = apply;
+      q.oninput = fh.oninput = function () { clearTimeout(timer); timer = setTimeout(apply, 200); };
+      fc.onchange = fk.onchange = fv.onchange = fr.onchange = fs.onchange = apply;
       $("#f-form").onsubmit = function (e) { e.preventDefault(); q.blur(); apply(); };
-      $("#f-reset").onclick = function () { q.value = ""; fc.value = ""; fk.value = ""; fv.checked = false; apply(); };
+      $("#f-reset").onclick = function () { q.value = ""; fc.value = ""; fk.value = ""; fh.value = ""; fr.value = ""; fs.value = "rec"; fv.checked = false; apply(); };
       apply();
       demoNotice();
     });
@@ -494,6 +546,10 @@
     if (web) b.push('<a class="cbtn" target="_blank" rel="noopener" href="' + esc(web) + '">🌐 ' + t("sp_web") + '<small>' + esc(web.replace(/^https?:\/\//, "")) + '</small></a>');
     return b.join("");
   }
+  function reviewHtml(x) {
+    return '<div class="resp"><div class="resp-head"><b>' + esc(x.author_company || t("role_buy")) + '</b>' + starRow(x.stars) + '</div>' + (x.body ? '<p>' + esc(x.body) + '</p>' : "") + '<div class="r-meta"><span>' + fmtDate(x.created_at) + '</span></div></div>';
+  }
+  function setDesc(v) { var e = $('meta[name="description"]'); if (e) e.content = String(v).replace(/\s+/g, " ").trim().slice(0, 160); }
   function pageSupplier() {
     var slug = params().get("s");
     loadAll().then(function (d) {
@@ -503,11 +559,12 @@
       if (!s) { box.innerHTML = '<div class="empty">' + t("sp_notfound") + '<br><br><a class="btn" href="catalog.html">' + t("sp_back") + '</a></div>'; return; }
       var cat = m.k[s.category_id], ctry = m.c[s.country_code];
       document.title = s.name + " — b2bcentralasia";
+      setDesc(s.name + (ctry ? ", " + tr(ctry.name) : "") + ". " + (tr(s.description) || ""));
       box.innerHTML =
         '<a class="back" href="catalog.html">' + t("sp_back") + '</a>' +
         '<div class="sp-head" style="--c:' + (COUNTRY_DOT[s.country_code] || "#d6a446") + '">' + logoHtml(s, true) +
           '<div><h1>' + esc(s.name) + '</h1><div class="sp-tags">' +
-            (s.is_verified ? '<span class="ver">✓ ' + t("verified") + '</span>' : "") +
+            premHtml(s) + (s.is_verified ? '<span class="ver">✓ ' + t("verified") + '</span>' : "") + starsHtml(s) +
             (cat ? '<span class="chip">' + esc(cat.icon || "") + ' ' + esc(tr(cat.name)) + '</span>' : "") +
             (s.is_test ? '<span class="test">' + t("test_tag") + '</span>' : "") +
           '</div></div></div>' +
@@ -515,13 +572,19 @@
           '<div class="panel"><h2>' + t("sp_about") + '</h2><p class="sp-desc">' + (esc(tr(s.description)) || t("sp_nodesc")) + '</p>' +
             '<dl class="facts"><dt>' + t("sp_country") + '</dt><dd>' + (COUNTRY_FLAG[s.country_code] || "") + ' ' + esc(ctry ? tr(ctry.name) : s.country_code) + '</dd>' +
               (s.city ? '<dt>' + t("sp_city") + '</dt><dd>' + esc(s.city) + '</dd>' : "") +
-              (cat ? '<dt>' + t("sp_cat") + '</dt><dd>' + esc(tr(cat.name)) + '</dd>' : "") + '</dl></div>' +
+              (cat ? '<dt>' + t("sp_cat") + '</dt><dd>' + esc(tr(cat.name)) + '</dd>' : "") +
+              (s.deals_count ? '<dt>' + t("sp_deals") + '</dt><dd>' + s.deals_count + '</dd>' : "") + '</dl></div>' +
           '<div class="panel"><h2>' + t("sp_contacts") + '</h2><div class="cbtns">' + contactBtns(s) + '</div></div>' +
-        '</div><div id="sp-products"></div>';
+        '</div><div id="sp-products"></div><div id="sp-reviews"></div>';
       if (HAS_DB && s.id) {
         api("products?select=*&supplier_id=eq." + s.id + "&is_active=eq.true&order=sort,created_at").then(function (rows) {
           if (!rows || !rows.length) return;
           $("#sp-products").innerHTML = '<h2 class="h2" style="margin:34px 0 16px">' + t("sp_products") + '</h2><div class="products">' + rows.map(productCard).join("") + '</div>';
+        }).catch(function () {});
+      }
+      if (HAS_DB && s.reviews_count) {
+        api("reviews?select=stars,body,author_company,created_at&supplier_id=eq." + s.id + "&is_hidden=is.false&order=created_at.desc&limit=100").then(function (rows) {
+          if (rows.length) $("#sp-reviews").innerHTML = '<h2 class="h2" style="margin:34px 0 16px">' + t("rv_title") + ' · ' + s.reviews_count + '</h2><div class="stack">' + rows.map(reviewHtml).join("") + '</div>';
         }).catch(function () {});
       }
       var sim = d.suppliers.filter(function (x) { return x.slug !== s.slug && x.category_id === s.category_id; });
@@ -592,7 +655,7 @@
   function pageCabinet() {
     if (!S) { needLogin(); return; }
     var root = $("#cab");
-    var D, M, P, SUP = null;
+    var D, M, P, SUP = null, chatTimer = null;
 
     Promise.all([loadAll(), myProfile()]).then(function (r) {
       D = r[0]; M = maps(D); P = r[1];
@@ -606,7 +669,7 @@
     function tabsFor() {
       var tabs = [];
       if (P.role === "supplier") tabs.push(["company", "tab_company"], ["products", "tab_products"], ["responses", "tab_responses"]);
-      tabs.push(["rfqs", "tab_rfqs"], ["profile", "tab_profile"]);
+      tabs.push(["rfqs", "tab_rfqs"], ["deals", "tab_deals"], ["profile", "tab_profile"]);
       return tabs;
     }
     function draw() {
@@ -619,20 +682,30 @@
         '<div id="tab-body"></div>';
       $$("#ctabs button").forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
       window.addEventListener("hashchange", fromHash);
-      fromHash();
+      fromHash(); unread();
+    }
+    function unread() {
+      api("deal_messages?select=deal_id&read_at=is.null&sender_id=neq." + S.uid + "&limit=200").then(function (r) {
+        var b = $('#ctabs [data-tab="deals"]');
+        if (b) b.innerHTML = t("tab_deals") + (r.length ? ' <span class="n">' + r.length + '</span>' : "");
+      }).catch(function () {});
     }
     function fromHash() {
       var h = location.hash.replace("#", "");
       var valid = tabsFor().map(function (x) { return x[0]; });
       if (h === "new-rfq") { open("rfqs", true); return; }
+      if (/^deal-[0-9a-f-]{36}$/.test(h)) { open("deals", h.slice(5)); return; }
       open(valid.indexOf(h) >= 0 ? h : valid[0]);
     }
     function go(tab) { if (location.hash !== "#" + tab) location.hash = tab; else open(tab); }
     function open(tab, newRfq) {
+      clearInterval(chatTimer);
       $$("#ctabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === tab); });
-      var body = $("#tab-body");
+      // новый контейнер на каждое открытие: опоздавший ответ прошлой вкладки не затрёт текущую
+      var old = $("#tab-body"), body = document.createElement("div");
+      body.id = "tab-body"; old.parentNode.replaceChild(body, old);
       body.innerHTML = '<div class="loading">' + t("loading") + '</div>';
-      ({ company: tabCompany, products: tabProducts, responses: tabResponses, rfqs: tabRfqs, profile: tabProfile }[tab])(body, newRfq);
+      ({ company: tabCompany, products: tabProducts, responses: tabResponses, rfqs: tabRfqs, deals: tabDeals, profile: tabProfile }[tab])(body, newRfq);
     }
 
     // ----- Компания -----
@@ -640,7 +713,8 @@
       var st = SUP ? SUP.status : "none";
       var html = '<div class="status-box ' + st + '"><b>' + t("cs_" + st + "_t") + '</b>' + t("cs_" + st + "_d");
       if (st === "rejected" && SUP.reject_reason) html += '<div style="margin-top:6px"><b style="display:inline">' + t("cs_reason") + '</b> ' + esc(SUP.reject_reason) + '</div>';
-      if (st === "approved") html += '<div style="margin-top:8px"><a style="font-weight:700;text-decoration:underline" href="supplier.html?s=' + encodeURIComponent(SUP.slug) + '">' + t("cs_view") + '</a></div>';
+      if (st === "approved") html += '<div style="margin-top:8px"><a style="font-weight:700;text-decoration:underline" href="supplier.html?s=' + encodeURIComponent(SUP.slug) + '">' + t("cs_view") + '</a></div>' +
+        '<div style="margin-top:6px">' + t("tf_now") + ': <b style="display:inline">' + (isPrem(SUP) ? "★ Premium " + t("tf_till") + " " + fmtDate(SUP.premium_until) : "Free") + '</b> · <a style="font-weight:700;text-decoration:underline" href="tariffs.html">' + t(isPrem(SUP) ? "tf_extend" : "tf_get") + '</a></div>';
       return html + '</div>';
     }
     function tabCompany(body) {
@@ -752,9 +826,16 @@
       }
     }
 
+    function myDeals() { return api("deals?select=id,num,status,rfq_id,response_id&or=(buyer_id.eq." + S.uid + ",supplier_user.eq." + S.uid + ")").catch(function () { return []; }); }
+    function dealLink(dl, respId) {
+      var x = dl.filter(function (y) { return y.response_id === respId; }).sort(function (a, b) { return b.num - a.num; })[0];
+      return x ? '<div class="actions" style="margin-top:12px"><a class="btn sm" href="#deal-' + x.id + '">🤝 ' + t("dl_one") + ' №' + x.num + '</a>' + dealBadge(x.status) + '</div>' : "";
+    }
+
     // ----- Мои ответы (поставщик) -----
     function tabResponses(body) {
-      api("rfq_responses?select=*,rfqs(id,title,status,buyer_company,quantity)&author_id=eq." + S.uid + "&order=created_at.desc").then(function (rows) {
+      Promise.all([api("rfq_responses?select=*,rfqs!rfq_responses_rfq_id_fkey(id,title,status,buyer_company,quantity)&author_id=eq." + S.uid + "&order=created_at.desc"), myDeals()]).then(function (rr) {
+        var rows = rr[0], dl = rr[1];
         if (!rows.length) { body.innerHTML = '<div class="empty">' + t("rs_none") + '<br><br><a class="btn" href="requests.html">' + t("rs_go") + '</a></div>'; return; }
         body.innerHTML = '<div class="stack">' + rows.map(function (x) {
           var r = x.rfqs;
@@ -764,7 +845,7 @@
             '<div class="r-meta">' + (x.price ? '<span>' + t("rq_r_price") + ': <b>' + esc(x.price) + '</b></span>' : "") +
               (x.delivery_time ? '<span>' + t("rq_r_time") + ': <b>' + esc(x.delivery_time) + '</b></span>' : "") +
               (r && r.buyer_company ? '<span>' + t("rq_from") + ': <b>' + esc(r.buyer_company) + '</b></span>' : "") + '</div>' +
-            '<p>' + esc(x.message) + '</p></div>';
+            '<p>' + esc(x.message) + '</p>' + dealLink(dl, x.id) + '</div>';
         }).join("") + '</div>';
       }).catch(function (err) { body.innerHTML = '<div class="msg err" style="display:block">' + esc(errText(err)) + '</div>'; });
     }
@@ -773,9 +854,10 @@
     function tabRfqs(body, openNew) {
       api("rfqs?select=" + RFQ_FIELDS + "&buyer_id=eq." + S.uid + "&order=created_at.desc").then(function (rows) {
         var ids = rows.map(function (r) { return r.id; });
-        var respP = ids.length ? api("rfq_responses?select=*,suppliers(name,slug,phone,email,telegram,whatsapp,instagram,website,is_verified,country_code,city)&rfq_id=in.(" + ids.join(",") + ")&order=created_at.desc") : Promise.resolve([]);
-        return respP.then(function (resp) {
-          var by = {};
+        var respP = ids.length ? api("rfq_responses?select=*,suppliers!rfq_responses_supplier_id_fkey(name,slug,phone,email,telegram,whatsapp,instagram,website,is_verified,country_code,city)&rfq_id=in.(" + ids.join(",") + ")&order=created_at.desc") : Promise.resolve([]);
+        return Promise.all([respP, myDeals()]).then(function (rr) {
+          var resp = rr[0], dl = rr[1], by = {}, live = {};
+          dl.forEach(function (x) { if (x.status !== "cancelled" && x.rfq_id) live[x.rfq_id] = x; });
           resp.forEach(function (x) { (by[x.rfq_id] = by[x.rfq_id] || []).push(x); });
           body.innerHTML =
             '<div class="actions" style="margin:0 0 14px"><button class="btn gold" id="rq-new">' + t("rq_new") + '</button></div>' +
@@ -795,13 +877,23 @@
                     '<div class="r-meta">' + (x.price ? '<span>' + t("rq_r_price") + ': <b>' + esc(x.price) + '</b></span>' : "") +
                       (x.delivery_time ? '<span>' + t("rq_r_time") + ': <b>' + esc(x.delivery_time) + '</b></span>' : "") +
                       '<span>' + (COUNTRY_FLAG[s.country_code] || "") + ' ' + esc(s.city || "") + '</span><span>' + fmtDate(x.created_at) + '</span></div>' +
-                    '<p>' + esc(x.message) + '</p><div class="cbtns">' + contactBtns(s) + '</div></div>';
+                    '<p>' + esc(x.message) + '</p>' + dealLink(dl, x.id) +
+                    (!live[r.id] && r.status !== "hidden" && s.name ? '<div class="actions" style="margin-top:12px"><button class="btn gold sm" data-accept="' + x.id + '">✓ ' + t("dl_accept") + '</button></div>' : "") +
+                    '<div class="cbtns">' + contactBtns(s) + '</div></div>';
                 }).join("") : '<div class="muted" style="font-size:14px">' + t("rq_no_resp") + '</div>') + '</div>' +
-                (r.status !== "hidden" ? '<div class="actions"><button class="btn ghost sm" data-toggle="' + r.id + '" data-st="' + r.status + '">' + t(r.status === "open" ? "rq_close" : "rq_reopen") + '</button>' +
+                (r.status !== "hidden" && !live[r.id] ? '<div class="actions"><button class="btn ghost sm" data-toggle="' + r.id + '" data-st="' + r.status + '">' + t(r.status === "open" ? "rq_close" : "rq_reopen") + '</button>' +
                   '<button class="btn red sm" data-del="' + r.id + '">' + t("del") + '</button></div>' : "") +
               '</div>';
             }).join("") : '<div class="empty">' + t("rq_none") + '</div>') + '</div>';
           $("#rq-new").onclick = function () { rfqForm(); };
+          $$("[data-accept]", body).forEach(function (b) {
+            b.onclick = function () {
+              if (!confirm(t("dl_accept_q"))) return;
+              busy(b, true, "…");
+              api("rpc/accept_response", { method: "POST", body: { p_response: b.dataset.accept } })
+                .then(function (id) { location.hash = "deal-" + id; }).catch(function (err) { alert(errText(err)); busy(b, false); });
+            };
+          });
           $$("[data-toggle]", body).forEach(function (b) {
             b.onclick = function () {
               api("rfqs?id=eq." + b.dataset.toggle, { method: "PATCH", body: { status: b.dataset.st === "open" ? "closed" : "open" } })
@@ -847,6 +939,141 @@
       }
     }
 
+    // ----- Сделки -----
+    function tabDeals(body, id) {
+      if (id) { dealView(body, id); return; }
+      Promise.all([api("deals?select=*&or=(buyer_id.eq." + S.uid + ",supplier_user.eq." + S.uid + ")&order=updated_at.desc"),
+        api("deal_messages?select=deal_id&read_at=is.null&sender_id=neq." + S.uid)]).then(function (r) {
+        var rows = r[0], un = {};
+        r[1].forEach(function (x) { un[x.deal_id] = (un[x.deal_id] || 0) + 1; });
+        unread();
+        body.innerHTML = rows.length ? '<div class="stack">' + rows.map(function (x) {
+          var buy = x.buyer_id === S.uid;
+          return '<a class="deal-row" href="#deal-' + x.id + '"><div class="resp-head"><b>№' + x.num + ' · ' + esc(x.title) + '</b>' + dealBadge(x.status) + '</div>' +
+            '<div class="r-meta"><span>' + t(buy ? "dl_i_buy" : "dl_i_sell") + '</span><span>' + t(buy ? "role_sup" : "role_buy") + ': <b>' + esc((buy ? x.supplier_name : x.buyer_company) || "—") + '</b></span>' +
+            (x.price ? '<span>' + t("rq_r_price") + ': <b>' + esc(x.price) + '</b></span>' : "") + '<span>' + fmtDate(x.created_at) + '</span>' +
+            (un[x.id] ? '<span class="un">✉️ ' + t("dl_new_msg") + ': ' + un[x.id] + '</span>' : "") + '</div></a>';
+        }).join("") + '</div>' : '<div class="empty">' + t(P.role === "supplier" ? "dl_none_s" : "dl_none_b") + '</div>';
+      }).catch(function (err) { body.innerHTML = '<div class="msg err" style="display:block">' + esc(errText(err)) + '</div>'; });
+    }
+    function dealView(body, id) {
+      var x, buy, rev = null, last = 0, stamp = "";
+      function load() {
+        return Promise.all([api("deals?select=*&id=eq." + id), api("reviews?select=stars,body,author_company,created_at&deal_id=eq." + id)]).then(function (r) {
+          x = r[0] && r[0][0]; rev = r[1] && r[1][0] || null;
+        });
+      }
+      function alive() { return document.body.contains(body) && location.hash === "#deal-" + id; }
+      load().then(function () {
+        if (!alive()) return;
+        if (!x || (x.buyer_id !== S.uid && x.supplier_user !== S.uid)) { body.innerHTML = '<a class="back" href="#deals">' + t("dl_back") + '</a><div class="empty">' + t("dl_notfound") + '</div>'; return; }
+        buy = x.buyer_id === S.uid;
+        body.innerHTML = '<a class="back" href="#deals">' + t("dl_back") + '</a><div class="deal-grid"><div id="dl-top"></div>' +
+          '<div class="box chat"><div class="sec-t" style="margin-top:0">' + t("dl_chat") + ' · ' + esc((buy ? x.supplier_name : x.buyer_company) || "—") + '</div>' +
+          '<div class="chat-log" id="ch-log"><div class="muted" id="ch-empty">' + t("dl_chat_empty") + '</div></div>' +
+          '<form class="chat-form" id="ch-form"><textarea class="inp" id="ch-in" rows="1" maxlength="2000" required placeholder="' + esc(t("dl_chat_ph")) + '"></textarea><button class="btn gold" id="ch-send" aria-label="' + esc(t("dl_send")) + '">➤</button></form><div class="msg" id="m-ch"></div></div></div>';
+        top();
+        var inp = $("#ch-in");
+        $("#ch-form").onsubmit = function (e) {
+          e.preventDefault(); var v = inp.value.trim(); if (!v) return;
+          msg("#m-ch", ""); var b = $("#ch-send"); b.disabled = true;
+          api("deal_messages", { method: "POST", body: { deal_id: id, sender_id: S.uid, body: v } })
+            .then(function () { inp.value = ""; return pull(); }).catch(function (err) { msg("#m-ch", errText(err)); }).then(function () { b.disabled = false; });
+        };
+        pull();
+        chatTimer = setInterval(function () {
+          if (!alive()) { clearInterval(chatTimer); return; }
+          if (document.hidden) return;
+          pull();
+          api("deals?select=updated_at&id=eq." + id).then(function (r) { if (r[0] && r[0].updated_at !== stamp) return load().then(top); }).catch(function () {});
+        }, 6000);
+      }).catch(function (err) { body.innerHTML = '<div class="msg err" style="display:block">' + esc(errText(err)) + '</div>'; });
+
+      var pulling = null;
+      function pull() {
+        if (pulling) return pulling.then(pull);
+        pulling = api("deal_messages?select=id,sender_id,body,created_at,read_at&deal_id=eq." + id + "&id=gt." + last + "&order=id").then(function (rows) {
+          var log = $("#ch-log"); if (!alive() || !log || !rows.length) return;
+          var em = $("#ch-empty"); if (em) em.remove();
+          log.insertAdjacentHTML("beforeend", rows.map(function (m) {
+            return '<div class="bub' + (m.sender_id === S.uid ? " me" : "") + '">' + esc(m.body) + '<small>' + fmtTime(m.created_at) + '</small></div>';
+          }).join(""));
+          last = rows[rows.length - 1].id; log.scrollTop = log.scrollHeight;
+          if (rows.some(function (m) { return m.sender_id !== S.uid && !m.read_at; })) return api("rpc/deal_read", { method: "POST", body: { p_deal: id } }).then(unread);
+        }).catch(function () {}).then(function () { pulling = null; });
+        return pulling;
+      }
+      function top() {
+        var el = $("#dl-top"); if (!el || !alive()) return;
+        stamp = x.updated_at;
+        var steps = ["agreement", "paid", "shipped", "completed"], cur = steps.indexOf(x.status), off = x.status === "cancelled";
+        var at = { agreement: x.created_at, paid: x.paid_at, shipped: x.shipped_at, completed: x.completed_at };
+        var next = off ? null : { agreement: buy ? "paid" : null, paid: buy ? null : "shipped", shipped: buy ? "completed" : null }[x.status];
+        el.innerHTML = '<div class="box"><div class="resp-head"><h2 class="deal-t">№' + x.num + ' · ' + esc(x.title) + '</h2>' + dealBadge(x.status) + '</div>' +
+          '<dl class="facts"><dt>' + t("role_sup") + '</dt><dd>' + esc(x.supplier_name || "—") + '</dd><dt>' + t("role_buy") + '</dt><dd>' + esc(x.buyer_company || "—") + '</dd>' +
+            (x.quantity ? '<dt>' + t("rq_qty") + '</dt><dd>' + esc(x.quantity) + '</dd>' : "") + (x.price ? '<dt>' + t("rq_r_price") + '</dt><dd>' + esc(x.price) + '</dd>' : "") +
+            (x.delivery_time ? '<dt>' + t("rq_r_time") + '</dt><dd>' + esc(x.delivery_time) + '</dd>' : "") + '</dl>' +
+          '<ol class="steps">' + steps.map(function (k, i) {
+            return '<li class="' + (at[k] ? "done" : "") + (!off && i === cur ? " cur" : "") + '"><b>' + t("ds_" + k) + '</b><small>' + (at[k] ? fmtTime(at[k]) : "") + '</small></li>';
+          }).join("") + (off ? '<li class="bad"><b>' + t("ds_cancelled") + '</b><small>' + fmtTime(x.cancelled_at) + '</small></li>' : "") + '</ol>' +
+          (off ? "" : '<p class="hint" style="font-size:13px">' + t("dh_" + x.status + (buy ? "_b" : "_s")) + '</p>') +
+          '<div class="actions">' + (next ? '<button class="btn gold" data-next="' + next + '">' + t("da_" + next) + '</button>' : "") +
+            (x.status === "agreement" ? '<button class="btn red" data-next="cancelled">' + t("da_cancelled") + '</button>' : "") + '</div>' +
+          '<div class="hint">' + t("dl_nomoney") + '</div><div class="msg" id="m-dl"></div></div><div id="dl-rev"></div>';
+        $$("[data-next]", el).forEach(function (b) {
+          b.onclick = function () {
+            if (!confirm(t("dq_" + b.dataset.next))) return;
+            busy(b, true, "…");
+            api("rpc/deal_set_status", { method: "POST", body: { p_deal: id, p_status: b.dataset.next } }).then(load).then(top)
+              .catch(function (err) { busy(b, false); msg("#m-dl", errText(err)); });
+          };
+        });
+        var rv = $("#dl-rev");
+        if (rev) rv.innerHTML = '<div class="box" style="margin-top:14px"><div class="sec-t" style="margin:0 0 10px">' + t("rv_one") + '</div>' + reviewHtml(rev) + '</div>';
+        else if (buy && x.status === "completed" && x.supplier_id) {
+          rv.innerHTML = '<form class="box" id="f-rv" style="margin-top:14px"><div class="sec-t" style="margin:0 0 10px">' + t("rv_leave") + '</div>' +
+            '<div class="star-in" id="rv-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-label="' + n + '">★</button>'; }).join("") + '</div>' +
+            '<textarea class="inp" id="rv-body" maxlength="1500" placeholder="' + esc(t("rv_ph")) + '"></textarea><div class="actions"><button class="btn gold" id="rv-save">' + t("rv_send") + '</button></div><div class="msg" id="m-rv"></div></form>';
+          var n = 0;
+          $$("#rv-stars button").forEach(function (b) { b.onclick = function () { n = +b.dataset.n; $$("#rv-stars button").forEach(function (c) { c.classList.toggle("on", +c.dataset.n <= n); }); }; });
+          $("#f-rv").onsubmit = function (e) {
+            e.preventDefault();
+            if (!n) { msg("#m-rv", t("rv_need")); return; }
+            var b = $("#rv-save"); busy(b, true, "…");
+            api("reviews", { method: "POST", body: { deal_id: id, supplier_id: x.supplier_id, author_id: S.uid, stars: n, body: clean($("#rv-body").value) } })
+              .then(load).then(top).catch(function (err) { msg("#m-rv", errText(err)); busy(b, false); });
+          };
+        }
+      }
+    }
+
+    // ----- Telegram -----
+    function tgBox() {
+      var el = $("#tg-st"); if (!el) return;
+      function off() {
+        el.innerHTML = '<div class="actions"><button class="btn gold" type="button" id="tg-on">' + t("tg_on") + '</button></div>';
+        $("#tg-on").onclick = function () {
+          busy(this, true, "…");
+          api("rpc/tg_link_begin", { method: "POST", body: {} }).then(function (url) {
+            el.innerHTML = '<div class="msg info">' + t("tg_step") + '</div><div class="actions"><a class="btn gold" target="_blank" rel="noopener" href="' + esc(url) + '">' + t("tg_open") + '</a><span class="muted" id="tg-w"></span></div>';
+            var n = 0;
+            $("#tg-st a").onclick = function () { $("#tg-w").textContent = t("tg_wait"); };
+            (function poll() {
+              if (!document.body.contains(el)) return;
+              if (n++ > 200) { off(); return; }
+              (document.hidden ? Promise.resolve(false) : api("rpc/tg_link_check", { method: "POST", body: { p_poll: true } })).catch(function () { return false; })
+                .then(function (ok) { if (ok) on(); else setTimeout(poll, 3000); });
+            })();
+          }).catch(function (err) { el.innerHTML = '<div class="msg err">' + esc(errText(err)) + '</div>'; });
+        };
+      }
+      function on() {
+        el.innerHTML = '<div class="msg ok">' + t("tg_done") + '</div><div class="actions"><button class="btn red sm" type="button" id="tg-off">' + t("tg_off") + '</button></div>';
+        $("#tg-off").onclick = function () { api("rpc/tg_unlink", { method: "POST", body: {} }).then(off).catch(function (err) { alert(errText(err)); }); };
+      }
+      api("rpc/tg_link_check", { method: "POST", body: {} }).then(function (ok) { ok ? on() : off(); }).catch(function () { el.innerHTML = ""; });
+    }
+
     // ----- Профиль -----
     function tabProfile(body) {
       body.innerHTML = '<form class="box" id="f-pf" style="max-width:640px">' +
@@ -858,7 +1085,9 @@
         '<div><label class="f">' + t("a_country") + '</label><select class="inp" id="pf-country">' + countryOptions(D, P.country_code || "", "—") + '</select></div></div>' +
         '<div class="actions"><button class="btn gold" type="submit" id="pf-save">' + t("save") + '</button>' +
         '<button class="btn red" type="button" id="pf-out" style="margin-left:auto">' + t("logout") + '</button></div>' +
-        '<div class="msg" id="m-pf"></div></form>';
+        '<div class="msg" id="m-pf"></div></form>' +
+        '<div class="box" id="tg-box" style="max-width:640px;margin-top:14px"><div class="sec-t" style="margin-top:0">' + t("tg_t") + '</div><p class="muted" style="margin-top:6px">' + t("tg_d") + '</p><div id="tg-st"></div></div>';
+      tgBox();
       $("#pf-out").onclick = function () { signOut(); location.href = "index.html"; };
       $("#f-pf").onsubmit = function (e) {
         e.preventDefault();
@@ -975,8 +1204,40 @@
     }).catch(function (err) { el.innerHTML = '<div class="msg err" style="display:block">' + esc(errText(err)) + '</div>'; });
   }
 
+  // ========== ТАРИФЫ ==========
+  function pageTariffs() {
+    siteSettings().then(function (o) { $("#tf-price").textContent = String(o.premium_price || "").trim() || t("tf_price_req"); });
+    var box = $("#tf-act");
+    function note(text, href, label) { box.innerHTML = '<p>' + text + '</p>' + (href ? '<a class="btn gold block" href="' + href + '">' + label + '</a>' : ""); }
+    if (!S) { note(t("tf_need_login"), "login.html?mode=register&role=supplier&next=tariffs.html", t("cta_sup2")); return; }
+    myProfile().then(function (P) {
+      if (!P || P.role !== "supplier") { note(t("tf_only_sup")); return; }
+      return api("suppliers?owner_id=eq." + S.uid + "&select=*").then(function (r) {
+        var s = r[0];
+        if (!s || s.status !== "approved") { note(t("tf_need_company"), "cabinet.html#company", t("tab_company")); return; }
+        return api("tariff_requests?select=id,months&status=eq.new&supplier_id=eq." + s.id).then(function (q) {
+          var cur = isPrem(s) ? '<p class="msg ok">' + t("tf_active") + ' ' + fmtDate(s.premium_until) + '</p>' : "";
+          if (q.length) { box.innerHTML = cur + '<p class="msg info">' + t("tf_wait") + '</p>'; siteSettings().then(function (o) { box.insertAdjacentHTML("beforeend", '<div class="foot-cont dark">' + contactLinks(o) + '</div>'); }); return; }
+          box.innerHTML = cur + '<label class="f">' + t("tf_term") + '</label><select class="inp" id="tf-m"><option value="1">' + t("tf_m1") + '</option><option value="3">' + t("tf_m3") + '</option><option value="12">' + t("tf_m12") + '</option></select>' +
+            '<div class="actions"><button class="btn gold block" id="tf-go">' + t(isPrem(s) ? "tf_extend" : "tf_get") + '</button></div><div class="hint">' + t("tf_how") + '</div><div class="msg" id="m-tf"></div>';
+          $("#tf-go").onclick = function () {
+            var b = this; busy(b, true, "…");
+            api("tariff_requests", { method: "POST", body: { supplier_id: s.id, months: +$("#tf-m").value } }).then(pageTariffs).catch(function (err) { msg("#m-tf", errText(err)); busy(b, false); });
+          };
+        });
+      });
+    }).catch(function (err) { box.innerHTML = '<div class="msg err">' + esc(errText(err)) + '</div>'; });
+  }
+
+  // ========== ЧАСТЫЕ ВОПРОСЫ ==========
+  function pageFaq() {
+    $("#faq").innerHTML = (T[lang].faq || T.ru.faq).map(function (x) { return '<details class="box faq"><summary>' + esc(x[0]) + '</summary><p>' + esc(x[1]) + '</p></details>'; }).join("");
+    siteSettings().then(function (o) { var h = contactLinks(o); if (h) $("#faq").insertAdjacentHTML("beforeend", '<div class="box"><b style="color:var(--navy)">' + t("faq_more") + '</b><div class="foot-cont dark">' + h + '</div></div>'); });
+  }
+
   // ========== «СКОРО» ==========
   function pageSoon() {
+    if (params().get("p") === "tariffs") { location.replace("tariffs.html"); return; }
     var k = { tenders: "nav_tenders", plans: "nav_plans", prices: "nav_prices", tariffs: "nav_tariffs" }[params().get("p")];
     if (k) { $("#soon-title").textContent = t(k) + " — " + t("soon_tag").toLowerCase(); document.title = t(k) + " — b2bcentralasia"; }
   }
@@ -985,6 +1246,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     var page = document.body.dataset.page;
     renderChrome(page);
-    ({ home: pageHome, catalog: pageCatalog, supplier: pageSupplier, login: pageLogin, cabinet: pageCabinet, requests: pageRequests, soon: pageSoon }[page] || function () {})();
+    ({ home: pageHome, catalog: pageCatalog, supplier: pageSupplier, login: pageLogin, cabinet: pageCabinet, requests: pageRequests, tariffs: pageTariffs, faq: pageFaq, soon: pageSoon }[page] || function () {})();
   });
 })();

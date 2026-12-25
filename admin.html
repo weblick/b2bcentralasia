@@ -8,7 +8,7 @@
 <title>Админка — B2B Central Asia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <style>
   .adm{padding:28px 0 60px}
   .adm h1{font-family:var(--serif);font-size:clamp(24px,5vw,34px);color:var(--navy);margin-bottom:4px}
@@ -59,6 +59,9 @@
       <button data-tab="mod" class="on">На проверке <span class="n" id="n-mod">0</span></button>
       <button data-tab="sup">Поставщики</button>
       <button data-tab="rfq">Запросы</button>
+      <button data-tab="dls">Сделки</button>
+      <button data-tab="rev">Отзывы</button>
+      <button data-tab="trf">Тарифы <span class="n" id="n-trf" hidden>0</span></button>
       <button data-tab="usr">Пользователи</button>
     </div>
 
@@ -74,6 +77,28 @@
       <p class="muted" id="rfq-cnt"></p>
       <div class="msg" id="m-rfq"></div>
       <div class="list" id="rfq-list"></div>
+    </div>
+
+    <div id="t-dls" hidden>
+      <h1>Сделки</h1><p class="muted" id="dls-cnt"></p>
+      <div class="msg" id="m-dls"></div><div class="list" id="dls-list"></div>
+    </div>
+
+    <div id="t-rev" hidden>
+      <h1>Отзывы</h1><p class="muted">Скрытый отзыв не виден на сайте и не считается в рейтинге.</p>
+      <div class="msg" id="m-rev"></div><div class="list" id="rev-list"></div>
+    </div>
+
+    <div id="t-trf" hidden>
+      <h1>Тарифы</h1><p class="muted">Получили оплату — нажмите «Оплата получена». Premium включится сам на выбранный срок.</p>
+      <div class="msg" id="m-trf"></div><div class="list" id="trf-list"></div>
+      <form class="box" id="f-set" style="margin-top:16px">
+        <div class="sec-t" style="margin-top:0">Настройки сайта</div>
+        <label class="f">Цена Premium (пусто = «Цена по запросу»)</label><input class="inp" id="set-premium_price" maxlength="80" placeholder="например: 300 000 сум / месяц">
+        <div class="row2"><div><label class="f">Почта для связи</label><input class="inp" id="set-contact_email" type="email"></div>
+        <div><label class="f">Telegram для связи (без @)</label><input class="inp" id="set-contact_telegram"></div></div>
+        <div class="actions"><button class="btn" type="submit">Сохранить</button></div><div class="msg" id="m-set"></div>
+      </form>
     </div>
 
     <div id="t-usr" hidden>
@@ -154,6 +179,7 @@
           <label><input type="checkbox" id="s-test"> тестовая компания</label>
         </div>
       </div>
+      <label class="f">Premium действует до (пусто = Free)</label><input class="inp" id="s-prem" type="date" style="max-width:220px">
 
       <div id="rej-wrap"><label class="f">Причина отказа (видна владельцу)</label><input class="inp" id="s-reason" maxlength="300"></div>
       <div id="owner-info" class="hint" style="margin-top:12px"></div>
@@ -178,6 +204,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var FLAG = { KZ: "🇰🇿", KG: "🇰🇬", TJ: "🇹🇯", TM: "🇹🇲", UZ: "🇺🇿" };
   var ST = { approved: "Опубликован", pending: "На проверке", hidden: "Скрыт", rejected: "Отклонён", open: "Открыт", closed: "Закрыт" };
+  var DST = { agreement: "Согласование", paid: "Оплачено", shipped: "Отгружено", completed: "Завершено", cancelled: "Отменено" };
   var S = null, countries = [], cats = [], sups = [], cur = null, users = {};
   function badge(st) { return '<span class="badge-st ' + st + '">' + (ST[st] || st) + '</span>'; }
   function fmt(d) { try { return new Date(d).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d || ""; } }
@@ -188,9 +215,12 @@
   function openTab(tb) {
     tab = tb;
     document.querySelectorAll("#atabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === tb); });
-    ["mod", "sup", "rfq", "usr"].forEach(function (x) { $("t-" + x).hidden = x !== tb; });
+    ["mod", "sup", "rfq", "dls", "rev", "trf", "usr"].forEach(function (x) { $("t-" + x).hidden = x !== tb; });
     if (tb === "rfq") loadRfqs();
     if (tb === "usr") loadUsers();
+    if (tb === "dls") loadDeals();
+    if (tb === "rev") loadReviews();
+    if (tb === "trf") loadTariffs();
   }
   document.querySelectorAll("#atabs button").forEach(function (b) { b.onclick = function () { openTab(b.dataset.tab); }; });
   function msg(id, text, ok) { var m = $(id); m.className = "msg " + (text ? (ok ? "ok" : "err") : ""); m.textContent = text || ""; }
@@ -200,7 +230,7 @@
     if (/Invalid login|invalid_grant|invalid_credentials/i.test(t)) return "Неверный e-mail или пароль.";
     if (/Failed to fetch|NetworkError/i.test(t)) return "Нет связи с сервером. Проверь интернет.";
     if (/42501|row-level security|permission/i.test(t)) return "Нет прав. Этот аккаунт не добавлен в админы.";
-    if (/42P01|does not exist|schema cache/i.test(t)) return "В базе нет новых таблиц. Запусти SQL второго этапа (stage2.sql).";
+    if (/42P01|does not exist|schema cache/i.test(t)) return "В базе нет новых таблиц. Запусти SQL третьего этапа (stage3).";
     return "Ошибка: " + t;
   }
 
@@ -261,7 +291,7 @@
         countries = r[0]; cats = r[1];
         $("s-country").innerHTML = countries.map(function (c) { return '<option value="' + c.code + '">' + FLAG[c.code] + " " + esc(c.name.ru) + "</option>"; }).join("");
         $("s-cat").innerHTML = '<option value="">— не выбрана —</option>' + cats.map(function (k) { return '<option value="' + k.id + '">' + esc(k.icon || "") + " " + esc(k.name.ru) + "</option>"; }).join("");
-        return Promise.all([loadUsersMap(), loadList()]);
+        return Promise.all([loadUsersMap(), loadList(), countTariffs()]);
       });
     }).catch(function (err) { saveS(null); show("v-login"); msg("m-login", errText(err)); });
   }
@@ -346,6 +376,67 @@
   }
   function rfqPatch(id, body) { api("rfqs?id=eq." + id, { method: "PATCH", body: body }).then(loadRfqs).catch(function (err) { msg("m-rfq", errText(err)); }); }
 
+  // ---------- СДЕЛКИ ----------
+  function loadDeals() {
+    $("dls-list").innerHTML = '<div class="loading">Загрузка…</div>'; msg("m-dls", "");
+    api("deals?select=*&order=created_at.desc&limit=500").then(function (rows) {
+      var n = function (st) { return rows.filter(function (r) { return r.status === st; }).length; };
+      $("dls-cnt").textContent = "Всего: " + rows.length + " · завершено: " + n("completed") + " · отменено: " + n("cancelled");
+      $("dls-list").innerHTML = rows.map(function (r) {
+        return '<div class="mod"><div class="resp-head"><b style="color:var(--navy)">№' + r.num + " · " + esc(r.title) + '</b><span class="badge-st d-' + r.status + '">' + DST[r.status] + "</span></div>" +
+          '<div class="r-meta" style="margin-top:6px"><span>Заказчик: <b>' + esc(r.buyer_company || "—") + "</b></span><span>Поставщик: <b>" + esc(r.supplier_name || "—") + "</b></span>" + (r.price ? "<span>Цена: <b>" + esc(r.price) + "</b></span>" : "") + "</div>" +
+          '<div class="hint">' + [["создана", r.created_at], ["оплата", r.paid_at], ["отгрузка", r.shipped_at], ["завершена", r.completed_at], ["отменена", r.cancelled_at]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + " " + fmt(x[1]); }).join(" → ") + "</div></div>";
+      }).join("") || '<div class="empty">Сделок пока нет</div>';
+    }).catch(function (err) { $("dls-list").innerHTML = ""; msg("m-dls", errText(err)); });
+  }
+
+  // ---------- ОТЗЫВЫ ----------
+  function loadReviews() {
+    $("rev-list").innerHTML = '<div class="loading">Загрузка…</div>'; msg("m-rev", "");
+    api("reviews?select=*&order=created_at.desc&limit=500").then(function (rows) {
+      $("rev-list").innerHTML = rows.map(function (r) {
+        var s = sups.filter(function (x) { return x.id === r.supplier_id; })[0] || {};
+        return '<div class="mod"><div class="resp-head"><b style="color:var(--navy)">' + esc(s.name || "—") + '</b><span class="stars">' + "★★★★★".slice(0, r.stars) + "<i>" + "★★★★★".slice(r.stars) + "</i></span></div>" +
+          '<div class="desc">' + esc(r.body || "без текста") + '</div><div class="hint">' + esc(r.author_company || "—") + " · " + fmt(r.created_at) + (r.is_hidden ? " · СКРЫТ" : "") + "</div>" +
+          '<div class="actions"><button class="btn ghost sm" data-rh="' + r.id + '" data-v="' + !r.is_hidden + '">' + (r.is_hidden ? "Показать" : "Скрыть") + '</button><button class="btn red sm" data-rx="' + r.id + '">Удалить</button></div></div>';
+      }).join("") || '<div class="empty">Отзывов пока нет</div>';
+      var L = $("rev-list"), fail = function (err) { msg("m-rev", errText(err)); };
+      L.querySelectorAll("[data-rh]").forEach(function (b) { b.onclick = function () { api("reviews?id=eq." + b.dataset.rh, { method: "PATCH", body: { is_hidden: b.dataset.v === "true" } }).then(loadReviews).catch(fail); }; });
+      L.querySelectorAll("[data-rx]").forEach(function (b) { b.onclick = function () { if (window.confirm("Удалить отзыв навсегда?")) api("reviews?id=eq." + b.dataset.rx, { method: "DELETE" }).then(loadReviews).catch(fail); }; });
+    }).catch(function (err) { $("rev-list").innerHTML = ""; msg("m-rev", errText(err)); });
+  }
+
+  // ---------- ТАРИФЫ ----------
+  function countTariffs() {
+    return api("tariff_requests?select=id&status=eq.new").then(function (r) { $("n-trf").textContent = r.length; $("n-trf").hidden = !r.length; }).catch(function () {});
+  }
+  function loadTariffs() {
+    api("site_settings?select=key,value").then(function (r) { r.forEach(function (x) { var i = $("set-" + x.key); if (i && !i.dataset.dirty) i.value = x.value; }); }).catch(function (err) { msg("m-set", errText(err)); });
+    $("trf-list").innerHTML = '<div class="loading">Загрузка…</div>';
+    api("tariff_requests?select=*&order=created_at.desc&limit=200").then(function (rows) {
+      rows.sort(function (a, b) { return (b.status === "new") - (a.status === "new"); });
+      $("trf-list").innerHTML = rows.map(function (r) {
+        var s = sups.filter(function (x) { return x.id === r.supplier_id; })[0] || {};
+        return '<div class="mod"><div class="resp-head"><b style="color:var(--navy)">' + esc(s.name || "—") + " · " + r.months + " мес.</b><span>" + ({ new: "🟡 ждёт оплаты", approved: "✅ подключён", rejected: "✖️ отклонён" })[r.status] + "</span></div>" +
+          '<div class="hint">' + fmt(r.created_at) + " · " + esc([s.phone, s.email, s.telegram && "@" + s.telegram].filter(Boolean).join(" · ")) + (s.premium_until ? " · Premium до " + new Date(s.premium_until).toLocaleDateString("ru-RU") : "") + "</div>" +
+          (r.status === "new" ? '<div class="actions"><button class="btn gold sm" data-ty="' + r.id + '">✓ Оплата получена</button><button class="btn red sm" data-tn="' + r.id + '">Отклонить</button></div>' : "") + "</div>";
+      }).join("") || '<div class="empty">Заявок пока нет</div>';
+      function decide(id, ok) {
+        if (!window.confirm(ok ? "Включить Premium? Компания также получит знак «Проверен», поэтому сначала убедитесь, что она настоящая." : "Отклонить заявку?")) return;
+        api("rpc/tariff_decide", { method: "POST", body: { p_request: id, p_ok: ok } }).then(function () { return Promise.all([loadList(), countTariffs()]); })
+          .then(function () { msg("m-trf", ok ? "Premium включён ✓" : "Заявка отклонена.", true); }).catch(function (err) { msg("m-trf", errText(err)); });
+      }
+      $("trf-list").querySelectorAll("[data-ty]").forEach(function (b) { b.onclick = function () { decide(b.dataset.ty, true); }; });
+      $("trf-list").querySelectorAll("[data-tn]").forEach(function (b) { b.onclick = function () { decide(b.dataset.tn, false); }; });
+    }).catch(function (err) { $("trf-list").innerHTML = ""; msg("m-trf", errText(err)); });
+  }
+  $("f-set").oninput = function (e) { e.target.dataset.dirty = "1"; };
+  $("f-set").onsubmit = function (e) {
+    e.preventDefault(); msg("m-set", "");
+    Promise.all(["premium_price", "contact_email", "contact_telegram"].map(function (k) { return api("site_settings?key=eq." + k, { method: "PATCH", body: { value: $("set-" + k).value.trim() } }); }))
+      .then(function () { document.querySelectorAll("#f-set .inp").forEach(function (i) { delete i.dataset.dirty; }); msg("m-set", "Сохранено ✓", true); }).catch(function (err) { msg("m-set", errText(err)); });
+  };
+
   // ---------- ПОЛЬЗОВАТЕЛИ ----------
   function loadUsers() {
     $("usr-list").innerHTML = '<div class="loading">Загрузка…</div>';
@@ -372,7 +463,7 @@
     $("list").innerHTML = rows.map(function (s) {
       var logo = s.logo_url ? '<div class="s-logo"><img src="' + esc(s.logo_url) + '" alt=""></div>' : '<div class="s-logo">' + esc(initials(s.name)) + "</div>";
       return '<div class="item">' + logo +
-        '<div class="info"><b>' + esc(s.name) + '</b><small>' + (FLAG[s.country_code] || "") + " " + esc(s.city || "") + (s.is_verified ? " · ✓" : "") + (s.is_test ? " · тест" : "") + "</small><br>" +
+        '<div class="info"><b>' + esc(s.name) + '</b><small>' + (FLAG[s.country_code] || "") + " " + esc(s.city || "") + (s.is_verified ? " · ✓" : "") + (s.premium_until && new Date(s.premium_until) > new Date() ? " · ★ Premium" : "") + (s.reviews_count ? " · " + s.rating + "★" : "") + (s.is_test ? " · тест" : "") + "</small><br>" +
         badge(s.status) + "</div>" +
         '<button class="btn ghost sm" data-id="' + s.id + '">Изменить</button></div>';
     }).join("") || '<div class="empty">Ничего не найдено</div>';
@@ -414,6 +505,7 @@
     $("s-ig").value = s ? s.instagram || "" : ""; $("s-web").value = s ? s.website || "" : "";
     $("s-status").value = s ? s.status : "approved";
     $("s-ver").checked = !!(s && s.is_verified); $("s-test").checked = !!(s && s.is_test);
+    $("s-prem").value = s && s.premium_until ? new Date(s.premium_until).toLocaleDateString("sv-SE") : "";
     $("s-logo").value = ""; $("s-logo-del").checked = false;
     $("s-logo-img").hidden = !(s && s.logo_url); if (s && s.logo_url) $("s-logo-img").src = s.logo_url;
     $("del").hidden = !s; $("view").hidden = !s; if (s) $("view").href = "supplier.html?s=" + encodeURIComponent(s.slug);
@@ -444,6 +536,7 @@
       telegram: clean($("s-tg").value.replace(/^@/, "")), whatsapp: clean($("s-wa").value),
       instagram: clean($("s-ig").value.replace(/^@/, "")), website: clean($("s-web").value),
       status: $("s-status").value, is_verified: $("s-ver").checked, is_test: $("s-test").checked,
+      premium_until: $("s-prem").value ? new Date($("s-prem").value + "T23:59:59").toISOString() : null,
       reject_reason: $("s-status").value === "rejected" ? clean($("s-reason").value) : null
     };
     var btn = $("save"); btn.disabled = true; btn.textContent = "Сохраняю…";

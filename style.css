@@ -457,3 +457,48 @@ body[data-page] #site-footer{background:#050d1c;color:var(--txt2);border-top:1px
 .ctax-r svg{position:absolute;inset:0;width:100%;height:100%}
 @media(max-width:820px){.ctax{grid-template-columns:1fr}.ctax-r{height:180px;order:-1}.ctax-l{padding:28px 20px}}
 body[data-page] .filters .link-btn,body[data-page] .box .link-btn,body[data-page] .panel .link-btn{color:var(--navy)}
+
+/* ===== ЭТАП 3: сделки, чат, отзывы, тарифы ===== */
+.prem{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:linear-gradient(180deg,#f1cd84,#e0b25c);color:#0b1a36}
+.rate{font-size:13px;font-weight:700;color:#9a6f1f}.rate small{font-weight:500;color:#6b7584}
+body[data-page] .s-card.is-prem{border:1.5px solid #e0b25c}
+.stars{color:#d6962a;letter-spacing:1px;white-space:nowrap}.stars i{color:#d5dae2;font-style:normal}
+.badge-st.d-agreement{background:#fbf1db;color:#8a6420}.badge-st.d-paid{background:#e3edfb;color:#24569b}.badge-st.d-shipped{background:#ece6fa;color:#5b3fa0}
+.badge-st.d-completed{background:#e5f3ea;color:#23704a}.badge-st.d-cancelled{background:#eceef2;color:#5d6678}
+.filters.cat-f{grid-template-columns:2fr 1fr 1fr 1fr}
+.filters .check{padding-left:4px}
+@media(max-width:900px){.filters.cat-f{grid-template-columns:1fr 1fr}}
+.resp,.deal-row{color:var(--ink)}
+.deal-row{display:block;background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.deal-row b{color:var(--navy)}.deal-row .r-meta{margin-top:8px}.deal-row .un{color:#8e2f2a;font-weight:700}
+.deal-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.deal-grid{grid-template-columns:minmax(0,1fr)}}
+.deal-t{font-size:18px;color:var(--navy);line-height:1.35;overflow-wrap:anywhere}
+.box{color:var(--ink)}
+.steps{list-style:none;margin:20px 0 14px;display:grid;gap:0}
+.steps li{position:relative;padding:0 0 16px 30px;color:#6b7584}
+.steps li::before{content:"";position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #c5ccd8;z-index:1}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:11px;top:12px;bottom:-6px;width:2px;background:#dde2ea}
+.steps li b{display:block;font-size:14px;font-weight:600}.steps li small{font-size:12px}
+.steps li.done{color:var(--ink)}.steps li.done::before{background:#2f8f5b;border-color:#2f8f5b}
+.steps li.cur::before{box-shadow:0 0 0 4px rgba(47,143,91,.2)}
+.steps li.bad{color:#8e2f2a}.steps li.bad::before{background:#b5403a;border-color:#b5403a}
+.chat{display:flex;flex-direction:column}
+.chat-log{height:min(420px,52vh);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 2px;margin:8px 0}
+.bub{max-width:82%;align-self:flex-start;background:#eef2f9;border-radius:14px 14px 14px 4px;padding:9px 13px;font-size:14.5px;white-space:pre-line;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:#fbf1db;border-radius:14px 14px 4px 14px}
+.bub small{display:block;font-size:11px;color:#6b7584;margin-top:3px}
+.chat-form{display:flex;gap:8px;align-items:flex-end}.chat-form textarea{min-height:46px;max-height:130px;font-size:16px}.chat-form .btn{flex:none;width:46px;height:46px;padding:0}
+.star-in{display:flex;gap:4px;margin-bottom:12px}.star-in button{background:none;border:0;font-size:34px;line-height:1;color:#cfd5df;cursor:pointer;padding:4px}.star-in button.on{color:#d6962a}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px;margin:30px auto 20px}
+@media(max-width:700px){.tf{grid-template-columns:minmax(0,1fr)}}
+.tf-c h2{font-family:var(--serif);color:var(--navy);font-size:26px}.tf-p{font-size:20px;font-weight:700;margin:6px 0 14px;color:#8a6420}
+.tf-c ul{list-style:none;display:grid;gap:10px;margin-bottom:18px}.tf-c li{padding-left:26px;position:relative;font-size:14.5px}.tf-c li::before{content:"✓";position:absolute;left:2px;color:#2f8f5b;font-weight:800}
+body[data-page] .tf-c.gold{border:2px solid #e0b25c}#tf-act p{margin-bottom:12px;font-size:14px}
+.faq-l{display:grid;gap:12px;max-width:820px;margin:30px auto 10px}
+.faq summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:16px}.faq p{margin-top:10px;color:#3d4a5c;white-space:pre-line}
+.foot-cont{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0 0 22px;font-size:13px}.foot-cont a{overflow-wrap:anywhere}.foot-cont.dark{padding:10px 0 0;color:var(--navy);font-weight:600;font-size:14px}
+.panel,.s-card,.p-card,.rfq,.sp-head,.row-item{color:var(--ink)}
+body[data-page] .btn.red{background:#fff;color:#a8342e;border:1px solid #e3b5b1}
+body[data-page] .btn.red:hover{background:#fbeeed}
+body[data-page] .nav .m-auth a.h-reg{color:#0b1a36}
